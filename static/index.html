@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCS Zebras — Comunidade de Acolhimento para SQM e Doenças Raras</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <div class="brand-mark notranslate" translate="no" title="MCS Zebras">🦓</div>
+        <div class="brand-text">
+          <strong class="notranslate" translate="no">MCS Zebras</strong>
+          <span>SQM (Multiple Chemical Sensitivity) & Síndromes Raras</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#conheca">Conhecer a SQM</a>
+        <a href="#comunidade">Roda de Conversa</a>
+        <div class="lang-switcher" title="Traduzir página (Google Tradutor)">
+          <span aria-hidden="true">🌐</span>
+          <select id="lang-select" class="lang-select notranslate" translate="no" aria-label="Selecionar idioma">
+            <option value="pt">PT (Original)</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="it">Italiano</option>
+          </select>
+        </div>
+        <a href="#compartilhar" class="btn btn-primary btn-sm">Enviar Relato</a>
+      </nav>
+      <div id="google_translate_element" class="sr-translate-host" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="pill">🦓 Cada listra é única — você não está só</span>
+        <h1>MCS Zebras: um ponto de encontro acolhedor para pessoas raras</h1>
+        <p>
+          Na medicina, as <strong>zebras</strong> simbolizam as condições raras e muitas vezes invisíveis.
+          Criamos o <strong>MCS Zebras</strong> a partir da <strong>SQM / MCS (Sensibilidade Química Múltipla)</strong>
+          para reunir pessoas do Brasil e do mundo que convivem com síndromes raras — com informação clara e um mural aberto para trocar vivências do dia a dia, sem precisar criar conta.
+        </p>
+        <div class="hero-actions">
+          <a href="#comunidade" class="btn btn-primary">Ver relatos da comunidade</a>
+          <a href="#conheca" class="btn btn-secondary">Entender o que é a SQM</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <h3>Como funciona nosso espaço</h3>
+        <ul>
+          <li><strong>Sem burocracia de cadastro:</strong> você pode participar usando seu nome, apelido ou como anônimo(a).</li>
+          <li><strong>Ambiente protegido:</strong> todas as postagens e comentários contam com moderação do administrador antes ou durante a publicação.</li>
+          <li><strong>Aberto a outras síndromes raras:</strong> começamos pela SQM e acolhemos toda a comunidade de condições raras.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="conheca" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Conheça a SQM e outras condições raras</h2>
+        <p>Informação em linguagem simples para quem está descobrindo os sintomas ou quer explicar a síndrome para familiares.</p>
+      </div>
+
+      <div id="syndrome-tabs" class="syndrome-tabs"></div>
+      <div id="syndrome-detail" class="syndrome-panel">
+        <p>Carregando guia informativo...</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="comunidade" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Roda de Conversa e Relatos</h2>
+        <p>Leia histórias reais do cotidiano, envie um gesto de acolhimento e deixe seu comentário.</p>
+      </div>
+
+      <div class="forum-layout">
+        <div>
+          <div class="filter-bar">
+            <select id="filter-syndrome" class="select" aria-label="Filtrar por síndrome">
+              <option value="all">Todas as síndromes</option>
+            </select>
+            <select id="filter-category" class="select" aria-label="Filtrar por tema">
+              <option value="all">Todos os temas</option>
+              <option value="Meu dia a dia">Meu dia a dia</option>
+              <option value="Descoberta e sintomas">Descoberta e sintomas</option>
+              <option value="Dicas e adaptações">Dicas e adaptações</option>
+              <option value="Desabafo e acolhimento">Desabafo e acolhimento</option>
+            </select>
+            <input id="filter-search" type="search" class="input" placeholder="Buscar relatos ou palavras..." />
+          </div>
+
+          <div id="posts-list" class="posts-list">
+            <div class="empty-state">Carregando relatos...</div>
+          </div>
+        </div>
+
+        <aside id="compartilhar" class="compose-card">
+          <h3>Compartilhar vivência</h3>
+          <p class="compose-note">
+            Não é preciso criar perfil. Seu relato é revisado pela moderação antes de aparecer no mural para garantir um ambiente respeitoso.
+          </p>
+
+          <div id="post-feedback"></div>
+
+          <form id="post-form">
+            <div class="form-group">
+              <label for="post-author">Seu nome ou apelido (opcional)</label>
+              <input id="post-author" class="input" type="text" maxlength="60" placeholder="Deixe em branco para Anônimo(a)" />
+            </div>
+
+            <div class="form-group">
+              <label for="post-syndrome">Síndrome / Condição</label>
+              <select id="post-syndrome" class="select" required></select>
+            </div>
+
+            <div class="form-group">
+              <label for="post-category">Tema da conversa</label>
+              <select id="post-category" class="select" required>
+                <option value="Meu dia a dia">Meu dia a dia</option>
+                <option value="Descoberta e sintomas">Descoberta e sintomas</option>
+                <option value="Dicas e adaptações">Dicas e adaptações</option>
+                <option value="Desabafo e acolhimento">Desabafo e acolhimento</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="post-title">Título do relato</label>
+              <input id="post-title" class="input" type="text" maxlength="140" required placeholder="Ex.: Como adaptei minha casa contra cheiros fortes" />
+            </div>
+
+            <div class="form-group">
+              <label for="post-content">Sua mensagem</label>
+              <textarea id="post-content" class="textarea" rows="5" maxlength="4000" required placeholder="Conte um pouco do seu dia a dia, dúvida ou dica..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              Enviar relato para o mural
+            </button>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal de leitura e comentários -->
+  <div id="post-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div id="modal-meta" class="post-meta"></div>
+        <button id="close-modal" class="close-btn" aria-label="Fechar">✕</button>
+      </div>
+      <h2 id="modal-title" style="margin-bottom: 12px;"></h2>
+      <p id="modal-content" style="white-space: pre-line; color: var(--text-main); margin-bottom: 18px;"></p>
+
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <button id="modal-hug-btn" class="btn btn-accent btn-sm">💚 Eu te entendo (<span id="modal-hugs">0</span>)</button>
+      </div>
+
+      <div class="comments-section">
+        <h3 style="font-size: 1.08rem; margin-bottom: 12px;">Comentários de acolhimento</h3>
+        <div id="modal-comments"></div>
+
+        <form id="comment-form" style="margin-top: 18px;">
+          <h4 style="font-size: 0.95rem; margin-bottom: 10px;">Deixar um comentário (sem cadastro)</h4>
+          <div id="comment-feedback"></div>
+          <div class="form-group">
+            <input id="comment-author" class="input" type="text" maxlength="60" placeholder="Seu nome ou apelido (opcional — padrão Anônimo)" />
+          </div>
+          <div class="form-group">
+            <textarea id="comment-content" class="textarea" rows="3" maxlength="2000" required placeholder="Escreva uma palavra de apoio ou compartilhe sua experiência..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Enviar comentário</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>MCS Zebras</strong> — Comunidade global de escuta, informação e acolhimento para SQM (MCS) e doenças raras.</p>
+      <p style="margin-top: 6px;">Aviso: Os relatos refletem vivências pessoais e não substituem diagnóstico ou acompanhamento médico profissional.</p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Bancos de dados locais e de produção (preserva relatos na Hostinger em novos deploys)
+*.db
+*.sqlite
+*.sqlite3
+data/
+
+# Cache Python e ambiente local
+__pycache__/
+*.pyc
+.env
+
+# Pacotes temporários
+*.zip
+hostinger_public_html/

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moderação — MCS Zebras</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <div class="brand-mark">🦓</div>
+        <div class="brand-text">
+          <strong>MCS Zebras • Moderação</strong>
+          <span>Controle de postagens, comentários e síndromes raras</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="/">← Voltar ao Portal</a>
+        <button id="logout-btn" class="btn btn-secondary btn-sm" style="display: none;">Sair</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <!-- Login Box -->
+      <div id="login-view" style="max-width: 420px; margin: 36px auto;">
+        <div class="hero-card">
+          <h2 style="margin-bottom: 8px; color: var(--primary);">Acesso da Moderação</h2>
+          <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 16px;">
+            Entre com a senha de administrador para aprovar ou recusar relatos e comentários enviados pela comunidade.
+          </p>
+          <div id="login-feedback"></div>
+          <form id="login-form">
+            <div class="form-group">
+              <label for="admin-password">Senha do Administrador</label>
+              <input id="admin-password" type="password" class="input" required placeholder="Digite a senha (padrão: sqm-admin)" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Entrar no Painel</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Dashboard View -->
+      <div id="dashboard-view" style="display: none;">
+        <div class="admin-stats">
+          <div class="stat-card">
+            <span>Postagens aguardando aprovação</span>
+            <strong id="stat-pending-posts">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Comentários aguardando aprovação</span>
+            <strong id="stat-pending-comments">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Postagens publicadas</span>
+            <strong id="stat-approved-posts">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Comentários publicados</span>
+            <strong id="stat-approved-comments">0</strong>
+          </div>
+        </div>
+
+        <!-- Settings Bar -->
+        <div class="hero-card" style="margin-bottom: 26px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+          <div>
+            <h3 style="margin-bottom: 4px;">Modo de moderação dos comentários</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted);">
+              Defina se os comentários precisam de aprovação prévia antes de aparecerem ou se entram direto (com opção de remover depois).
+            </p>
+          </div>
+          <select id="comment-mode-select" class="select" style="width: auto; min-width: 280px;">
+            <option value="require_approval">Aprovar comentários antes de exibir (Recomendado)</option>
+            <option value="immediate">Publicar comentários na hora (moderar depois)</option>
+          </select>
+        </div>
+
+        <!-- Tabs -->
+        <div class="syndrome-tabs" style="margin-bottom: 20px;">
+          <button class="tab-btn active" data-admin-tab="posts">Moderar Postagens</button>
+          <button class="tab-btn" data-admin-tab="comments">Moderar Comentários</button>
+          <button class="tab-btn" data-admin-tab="syndromes">Cadastrar Nova Síndrome Rara</button>
+        </div>
+
+        <!-- Tab: Posts -->
+        <div id="tab-posts">
+          <div class="filter-bar">
+            <select id="admin-posts-filter" class="select" style="max-width: 260px;">
+              <option value="pending">Pendentes de aprovação</option>
+              <option value="approved">Já aprovadas (no ar)</option>
+              <option value="rejected">Recusadas</option>
+              <option value="all">Todas as postagens</option>
+            </select>
+          </div>
+          <div id="admin-posts-list" class="posts-list"></div>
+        </div>
+
+        <!-- Tab: Comments -->
+        <div id="tab-comments" style="display: none;">
+          <div class="filter-bar">
+            <select id="admin-comments-filter" class="select" style="max-width: 260px;">
+              <option value="pending">Pendentes de aprovação</option>
+              <option value="approved">Já aprovados (no ar)</option>
+              <option value="rejected">Recusados</option>
+              <option value="all">Todos os comentários</option>
+            </select>
+          </div>
+          <div id="admin-comments-list" class="posts-list"></div>
+        </div>
+
+        <!-- Tab: New Syndrome -->
+        <div id="tab-syndromes" style="display: none;">
+          <div class="syndrome-panel" style="max-width: 680px;">
+            <h3 style="margin-bottom: 6px; color: var(--primary);">Adicionar nova doença rara ao guia e ao fórum</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">
+              A síndrome cadastrada aparecerá automaticamente na aba educativa e nas opções de postagem da comunidade.
+            </p>
+            <div id="syndrome-feedback"></div>
+            <form id="syndrome-form">
+              <div class="form-group">
+                <label>Sigla (ex.: SAM, SED, POTS)</label>
+                <input id="syn-acronym" class="input" required maxlength="16" placeholder="Ex.: SAM" />
+              </div>
+              <div class="form-group">
+                <label>Nome completo da síndrome / doença rara</label>
+                <input id="syn-name" class="input" required maxlength="120" placeholder="Ex.: Síndrome de Ativação Mastocitária" />
+              </div>
+              <div class="form-group">
+                <label>Resumo curto</label>
+                <input id="syn-short" class="input" required maxlength="300" placeholder="Breve frase explicando a condição" />
+              </div>
+              <div class="form-group">
+                <label>O que é (explicação acolhedora)</label>
+                <textarea id="syn-what" class="textarea" rows="3" required></textarea>
+              </div>
+              <div class="form-group">
+                <label>Principais sintomas (um por linha)</label>
+                <textarea id="syn-symptoms" class="textarea" rows="3" placeholder="Fadiga crônica&#10;Reações alérgicas frequentes"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Gatilhos comuns (um por linha)</label>
+                <textarea id="syn-triggers" class="textarea" rows="3" placeholder="Cheiros fortes&#10;Determinados alimentos ou medicamentos"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Dicas práticas para o dia a dia (uma por linha)</label>
+                <textarea id="syn-tips" class="textarea" rows="3" placeholder="Manter diário de gatilhos&#10;Acompanhamento multidisciplinar"></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Salvar Síndrome no Portal</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/admin.js"></script>
+</body>
+</html>
