@@ -54,7 +54,11 @@
       <div id="dashboard-view" style="display: none;">
         <div class="admin-stats">
           <div class="stat-card">
-            <span>Postagens aguardando aprovação</span>
+            <span>Publicações no Feed Oficial</span>
+            <strong id="stat-feed-posts">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Relatos aguardando aprovação</span>
             <strong id="stat-pending-posts">0</strong>
           </div>
           <div class="stat-card">
@@ -62,7 +66,7 @@
             <strong id="stat-pending-comments">0</strong>
           </div>
           <div class="stat-card">
-            <span>Postagens publicadas</span>
+            <span>Relatos publicados</span>
             <strong id="stat-approved-posts">0</strong>
           </div>
           <div class="stat-card">
@@ -87,14 +91,88 @@
 
         <!-- Tabs -->
         <div class="syndrome-tabs" style="margin-bottom: 20px;">
-          <button class="tab-btn active" data-admin-tab="posts">Moderar Postagens</button>
+          <button class="tab-btn active" data-admin-tab="feed">📸 Feed de Notícias</button>
+          <button class="tab-btn" data-admin-tab="posts">Moderar Relatos</button>
           <button class="tab-btn" data-admin-tab="comments">Moderar Comentários</button>
           <button class="tab-btn" data-admin-tab="syndromes">Cadastrar Nova Síndrome Rara</button>
           <button class="tab-btn" data-admin-tab="gemini">✨ Tradução Gemini IA</button>
         </div>
 
+        <!-- Tab: Official News Feed Publisher -->
+        <div id="tab-feed">
+          <div class="forum-layout" style="grid-template-columns: 420px 1fr;">
+            <div class="syndrome-panel" style="padding: 24px;">
+              <span class="syndrome-tag">Publicação Oficial</span>
+              <h3 style="margin-bottom: 6px;">Nova postagem no Feed</h3>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
+                Publique fotos, vídeos curtos (MP4) ou links do YouTube / Instagram Reels com texto e hashtags. Entra no ar imediatamente.
+              </p>
+
+              <div id="feed-pub-feedback"></div>
+
+              <form id="feed-pub-form">
+                <div class="form-group">
+                  <label for="feed-category">Categoria</label>
+                  <select id="feed-category" class="select" required>
+                    <option value="Notícia">Notícia</option>
+                    <option value="Conscientização">Conscientização</option>
+                    <option value="Dica Prática">Dica Prática</option>
+                    <option value="Evento">Evento</option>
+                    <option value="Pesquisa">Pesquisa</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="feed-author">Assinatura / Autor exibido</label>
+                  <input id="feed-author" class="input" type="text" maxlength="60" value="Coordenação MCS Zebras" />
+                </div>
+
+                <div class="form-group">
+                  <label>Enviar Foto ou Vídeo curto do dispositivo (opcional)</label>
+                  <label for="feed-file" class="upload-dropzone" style="display: block;">
+                    <input id="feed-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" style="display: none;" />
+                    <strong style="color: var(--primary); font-size: 0.9rem;">📷 Clique para escolher foto ou vídeo MP4</strong>
+                    <p id="feed-file-label" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
+                      JPG, PNG, WebP, GIF ou MP4/WebM
+                    </p>
+                  </label>
+                </div>
+
+                <div class="form-group">
+                  <label for="feed-media-url">Ou colar link de vídeo/mídia (YouTube, Shorts, Reels, Vimeo)</label>
+                  <input id="feed-media-url" class="input" type="url" placeholder="https://www.youtube.com/watch?v=... ou link do Reel" />
+                </div>
+
+                <div class="form-group">
+                  <label for="feed-title">Título em destaque (opcional)</label>
+                  <input id="feed-title" class="input" type="text" maxlength="140" placeholder="Ex.: Dia Mundial de Conscientização da SQM" />
+                </div>
+
+                <div class="form-group">
+                  <label for="feed-caption">Texto / Legenda da postagem</label>
+                  <textarea id="feed-caption" class="textarea" rows="5" maxlength="5000" required placeholder="Escreva a notícia, orientação ou legenda com #hashtags..."></textarea>
+                </div>
+
+                <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
+                  <input id="feed-pinned" type="checkbox" style="width: 17px; height: 17px; accent-color: var(--primary);" />
+                  <label for="feed-pinned" style="margin: 0; cursor: pointer;">📌 Fixar esta publicação no topo do Feed</label>
+                </div>
+
+                <button id="feed-submit-btn" type="submit" class="btn btn-primary" style="width: 100%;">
+                  Publicar no Feed Agora
+                </button>
+              </form>
+            </div>
+
+            <div>
+              <h3 style="margin-bottom: 14px; font-size: 1.15rem;">Publicações ativas no Feed</h3>
+              <div id="admin-feed-list" class="posts-list"></div>
+            </div>
+          </div>
+        </div>
+
         <!-- Tab: Posts -->
-        <div id="tab-posts">
+        <div id="tab-posts" style="display: none;">
           <div class="filter-bar">
             <select id="admin-posts-filter" class="select" style="max-width: 260px;">
               <option value="pending">Pendentes de aprovação</option>

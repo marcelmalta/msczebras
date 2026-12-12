@@ -7,7 +7,7 @@ import secrets
 from pathlib import Path
 from aiohttp import web
 
-from database import get_connection, init_db, now_iso
+from database import UPLOADS_DIR, get_connection, init_db, now_iso
 
 BASE_DIR = Path(__file__).parent
 STATIC_DIR = BASE_DIR / "static"
@@ -21,6 +21,42 @@ ALLOWED_CATEGORIES = {
     "Dicas e adaptações",
     "Desabafo e acolhimento",
 }
+
+ALLOWED_FEED_CATEGORIES = {
+    "Notícia",
+    "Conscientização",
+    "Dica Prática",
+    "Evento",
+    "Pesquisa",
+}
+
+
+def parse_external_media_url(url: str) -> tuple[str, str]:
+    u = (url or "").strip()
+    if not u:
+        return "none", ""
+    if u.startswith("/data/uploads/") or u.startswith("/static/"):
+        if re.search(r"\.(mp4|webm)$", u, re.I):
+            return "video", u
+        return "image", u
+    if not re.match(r"^https?://", u, re.I):
+        return "none", ""
+    yt = re.search(
+        r"(?:youtube\.com/(?:watch\?v=|shorts/|embed/)|youtu\.be/)([A-Za-z0-9_-]{6,20})",
+        u,
+        re.I,
+    )
+    if yt:
+        return "embed", f"https://www.youtube.com/embed/{yt.group(1)}"
+    vm = re.search(r"vimeo\.com/(?:video/)?(\d+)", u, re.I)
+    if vm:
+        return "embed", f"https://player.vimeo.com/video/{vm.group(1)}"
+    ig = re.search(r"instagram\.com/(p|reel|tv)/([A-Za-z0-9_-]+)", u, re.I)
+    if ig:
+        return "embed", f"https://www.instagram.com/{ig.group(1).lower()}/{ig.group(2)}/embed"
+    if re.search(r"\.(mp4|webm)(\?.*)?$", u, re.I):
+        return "video", u
+    return "image", u
 
 
 def clean_text(value: str, max_len: int) -> str:
@@ -468,6 +504,277 @@ async def api_create_comment(request: web.Request) -> web.Response:
     )
 
 
+# --- Official Feed Endpoints ---
+
+
+async def api_list_feed(request: web.Request) -> web.Response:
+    lang = normalize_lang(request.query.get("lang", "pt"))
+    category = request.query.get("category", "").strip()
+    sql = """
+        SELECT
+            f.id, f.category, f.title, f.caption, f.media_type, f.media_url,
+            f.author_name, f.likes_count, f.pinned, f.created_at,
+            (
+                SELECT COUNT(*) FROM feed_comments fc
+                WHERE fc.feed_post_id = f.id AND fc.status = 'approved'
+            ) AS comments_count
+        FROM feed_posts f
+    """
+    params = []
+    if category and category != "all":
+        sql += " WHERE f.category = ?"
+        params.append(category)
+    sql += " ORDER BY f.pinned DESC, f.id DESC"
+
+    with get_connection() as conn:
+        rows = conn.execute(sql, params).fetchall()
+
+    items = []
+    to_translate: list[str] = []
+    for r in rows:
+        d = dict(r)
+        d["pinned"] = bool(d["pinned"])
+        d["is_translated"] = False
+        if lang != "pt":
+            if d["title"]:
+                to_translate.append(d["title"])
+            if d["caption"]:
+                to_translate.append(d["caption"])
+        items.append(d)
+
+    if lang != "pt" and to_translate:
+        tr_map, _ = translate_texts_batch(to_translate, lang)
+        for d in items:
+            changed = False
+            if d["title"] and d["title"] in tr_map:
+                d["title"] = tr_map[d["title"]]
+                changed = True
+            if d["caption"] and d["caption"] in tr_map:
+                d["caption"] = tr_map[d["caption"]]
+                changed = True
+            d["is_translated"] = changed
+
+    return web.json_response(items)
+
+
+async def api_get_feed_item(request: web.Request) -> web.Response:
+    lang = normalize_lang(request.query.get("lang", "pt"))
+    feed_id = int(request.match_info["id"])
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT * FROM feed_posts WHERE id = ?", (feed_id,)
+        ).fetchone()
+        if not row:
+            raise web.HTTPNotFound(
+                text=json.dumps({"error": "Publicação não encontrada."}),
+                content_type="application/json",
+            )
+        comments = conn.execute(
+            """
+            SELECT id, feed_post_id, author_name, content, created_at
+            FROM feed_comments
+            WHERE feed_post_id = ? AND status = 'approved'
+            ORDER BY id ASC
+            """,
+            (feed_id,),
+        ).fetchall()
+
+    item = dict(row)
+    item["pinned"] = bool(item["pinned"])
+    item["is_translated"] = False
+    comment_list = []
+    for c in comments:
+        cd = dict(c)
+        cd["is_translated"] = False
+        comment_list.append(cd)
+
+    if lang != "pt":
+        to_translate = [x for x in [item["title"], item["caption"]] if x] + [
+            c["content"] for c in comment_list
+        ]
+        tr_map, _ = translate_texts_batch(to_translate, lang)
+        if (item["title"] and item["title"] in tr_map) or item["caption"] in tr_map:
+            if item["title"]:
+                item["title"] = tr_map.get(item["title"], item["title"])
+            item["caption"] = tr_map.get(item["caption"], item["caption"])
+            item["is_translated"] = True
+        for c in comment_list:
+            if c["content"] in tr_map:
+                c["content"] = tr_map[c["content"]]
+                c["is_translated"] = True
+
+    item["comments"] = comment_list
+    return web.json_response(item)
+
+
+async def api_like_feed_item(request: web.Request) -> web.Response:
+    feed_id = int(request.match_info["id"])
+    with get_connection() as conn:
+        cur = conn.execute(
+            "UPDATE feed_posts SET likes_count = likes_count + 1 WHERE id = ?",
+            (feed_id,),
+        )
+        if cur.rowcount == 0:
+            raise web.HTTPNotFound(
+                text=json.dumps({"error": "Publicação não encontrada."}),
+                content_type="application/json",
+            )
+        likes = conn.execute(
+            "SELECT likes_count FROM feed_posts WHERE id = ?", (feed_id,)
+        ).fetchone()["likes_count"]
+    return web.json_response({"id": feed_id, "likes_count": likes})
+
+
+async def api_create_feed_comment(request: web.Request) -> web.Response:
+    feed_id = int(request.match_info["id"])
+    body = await request.json()
+    author_name = clean_text(body.get("author_name", ""), 60) or "Anônimo(a)"
+    content = clean_text(body.get("content", ""), 2000)
+    if len(content) < 2:
+        raise web.HTTPBadRequest(
+            text=json.dumps({"error": "Escreva uma mensagem antes de enviar."}),
+            content_type="application/json",
+        )
+
+    with get_connection() as conn:
+        exists = conn.execute(
+            "SELECT id FROM feed_posts WHERE id = ?", (feed_id,)
+        ).fetchone()
+        if not exists:
+            raise web.HTTPNotFound(
+                text=json.dumps({"error": "Publicação não encontrada."}),
+                content_type="application/json",
+            )
+        mode_row = conn.execute(
+            "SELECT value FROM settings WHERE key = 'comment_moderation'"
+        ).fetchone()
+        mode = mode_row["value"] if mode_row else "require_approval"
+        initial_status = "pending" if mode == "require_approval" else "approved"
+        cur = conn.execute(
+            """
+            INSERT INTO feed_comments (feed_post_id, author_name, content, status, created_at)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (feed_id, author_name, content, initial_status, now_iso()),
+        )
+        cid = cur.lastrowid
+
+    msg = (
+        "Comentário enviado! Ele ficará visível assim que o administrador aprovar."
+        if initial_status == "pending"
+        else "Comentário publicado com sucesso!"
+    )
+    return web.json_response({"id": cid, "status": initial_status, "message": msg}, status=201)
+
+
+async def api_admin_upload_feed_media(request: web.Request) -> web.Response:
+    require_admin(request)
+    reader = await request.multipart()
+    field = await reader.next()
+    if field is None or field.name != "file":
+        raise web.HTTPBadRequest(
+            text=json.dumps({"error": "Nenhum arquivo enviado."}),
+            content_type="application/json",
+        )
+
+    orig_name = (field.filename or "").lower()
+    content_type = (field.headers.get(web.hdrs.CONTENT_TYPE, "") or "").lower()
+    allowed = {
+        "image/jpeg": ("jpg", "image"),
+        "image/png": ("png", "image"),
+        "image/webp": ("webp", "image"),
+        "image/gif": ("gif", "image"),
+        "video/mp4": ("mp4", "video"),
+        "video/webm": ("webm", "video"),
+    }
+    if content_type not in allowed:
+        for ext_key, mime_key in [(".jpg", "image/jpeg"), (".jpeg", "image/jpeg"), (".png", "image/png"), (".webp", "image/webp"), (".gif", "image/gif"), (".mp4", "video/mp4"), (".webm", "video/webm")]:
+            if orig_name.endswith(ext_key):
+                content_type = mime_key
+                break
+    if content_type not in allowed:
+        raise web.HTTPBadRequest(
+            text=json.dumps({"error": "Formato não permitido. Envie JPG, PNG, WebP, GIF, MP4 ou WebM."}),
+            content_type="application/json",
+        )
+
+    safe_ext, media_type = allowed[content_type]
+    fname = f"feed_{secrets.token_hex(6)}.{safe_ext}"
+    dest = UPLOADS_DIR / fname
+    with open(dest, "wb") as f:
+        while True:
+            chunk = await field.read_chunk()
+            if not chunk:
+                break
+            f.write(chunk)
+
+    return web.json_response(
+        {"media_url": f"/data/uploads/{fname}", "media_type": media_type}, status=201
+    )
+
+
+async def api_admin_create_feed_post(request: web.Request) -> web.Response:
+    require_admin(request)
+    body = await request.json()
+    category = clean_text(body.get("category", ""), 40)
+    if category not in ALLOWED_FEED_CATEGORIES:
+        category = "Notícia"
+    title = clean_text(body.get("title", ""), 140)
+    caption = clean_text(body.get("caption", ""), 5000)
+    author = clean_text(body.get("author_name", ""), 60) or "Coordenação MCS Zebras"
+    pinned = 1 if body.get("pinned") else 0
+    raw_media = clean_text(body.get("media_url", ""), 600)
+
+    if len(caption) < 3 and not title:
+        raise web.HTTPBadRequest(
+            text=json.dumps({"error": "Escreva uma legenda ou título para a publicação."}),
+            content_type="application/json",
+        )
+
+    media_type, media_url = parse_external_media_url(raw_media)
+    with get_connection() as conn:
+        cur = conn.execute(
+            """
+            INSERT INTO feed_posts
+            (category, title, caption, media_type, media_url, author_name, likes_count, pinned, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)
+            """,
+            (category, title, caption, media_type, media_url, author, pinned, now_iso()),
+        )
+        fid = cur.lastrowid
+
+    return web.json_response({"id": fid, "ok": True}, status=201)
+
+
+async def api_admin_manage_feed_post(request: web.Request) -> web.Response:
+    require_admin(request)
+    feed_id = int(request.match_info["id"])
+    body = await request.json()
+    action = body.get("action")
+
+    with get_connection() as conn:
+        if action == "delete":
+            row = conn.execute(
+                "SELECT media_url FROM feed_posts WHERE id = ?", (feed_id,)
+            ).fetchone()
+            if row and str(row["media_url"]).startswith("/data/uploads/"):
+                local_f = UPLOADS_DIR / Path(row["media_url"]).name
+                if local_f.is_file():
+                    local_f.unlink(missing_ok=True)
+            conn.execute("DELETE FROM feed_posts WHERE id = ?", (feed_id,))
+            return web.json_response({"id": feed_id, "deleted": True})
+        if action in {"pin", "unpin"}:
+            pin_val = 1 if action == "pin" else 0
+            conn.execute(
+                "UPDATE feed_posts SET pinned = ? WHERE id = ?", (pin_val, feed_id)
+            )
+            return web.json_response({"id": feed_id, "pinned": bool(pin_val)})
+
+    raise web.HTTPBadRequest(
+        text=json.dumps({"error": "Ação inválida."}), content_type="application/json"
+    )
+
+
 # --- Admin Moderation Endpoints ---
 
 
@@ -508,12 +815,15 @@ async def api_admin_overview(request: web.Request) -> web.Response:
         approved_posts = conn.execute(
             "SELECT COUNT(*) FROM posts WHERE status = 'approved'"
         ).fetchone()[0]
-        pending_comments = conn.execute(
-            "SELECT COUNT(*) FROM comments WHERE status = 'pending'"
-        ).fetchone()[0]
-        approved_comments = conn.execute(
-            "SELECT COUNT(*) FROM comments WHERE status = 'approved'"
-        ).fetchone()[0]
+        pending_comments = (
+            conn.execute("SELECT COUNT(*) FROM comments WHERE status = 'pending'").fetchone()[0]
+            + conn.execute("SELECT COUNT(*) FROM feed_comments WHERE status = 'pending'").fetchone()[0]
+        )
+        approved_comments = (
+            conn.execute("SELECT COUNT(*) FROM comments WHERE status = 'approved'").fetchone()[0]
+            + conn.execute("SELECT COUNT(*) FROM feed_comments WHERE status = 'approved'").fetchone()[0]
+        )
+        feed_posts_count = conn.execute("SELECT COUNT(*) FROM feed_posts").fetchone()[0]
         syndromes_count = conn.execute("SELECT COUNT(*) FROM syndromes").fetchone()[0]
         cached_count = conn.execute("SELECT COUNT(*) FROM translations_cache").fetchone()[0]
         mode_row = conn.execute(
@@ -525,6 +835,7 @@ async def api_admin_overview(request: web.Request) -> web.Response:
         {
             "pending_posts": pending_posts,
             "approved_posts": approved_posts,
+            "feed_posts_count": feed_posts_count,
             "pending_comments": pending_comments,
             "approved_comments": approved_comments,
             "syndromes_count": syndromes_count,
@@ -644,23 +955,59 @@ async def api_admin_moderate_post(request: web.Request) -> web.Response:
 async def api_admin_list_comments(request: web.Request) -> web.Response:
     require_admin(request)
     status_filter = request.query.get("status", "pending").strip()
-
-    sql = """
-        SELECT
-            c.id, c.post_id, c.author_name, c.content, c.status, c.created_at,
-            p.title AS post_title
-        FROM comments c
-        JOIN posts p ON p.id = c.post_id
-    """
+    where_forum = ""
+    where_feed = ""
     params = []
     if status_filter in {"pending", "approved", "rejected"}:
-        sql += " WHERE c.status = ?"
-        params.append(status_filter)
-    sql += " ORDER BY CASE WHEN c.status = 'pending' THEN 0 ELSE 1 END, c.id DESC"
+        where_forum = " WHERE c.status = ?"
+        where_feed = " WHERE fc.status = ?"
+        params = [status_filter, status_filter]
 
+    sql = f"""
+        SELECT * FROM (
+            SELECT
+                c.id, c.post_id AS target_id, 'forum' AS source,
+                c.author_name, c.content, c.status, c.created_at,
+                p.title AS post_title
+            FROM comments c
+            JOIN posts p ON p.id = c.post_id
+            {where_forum}
+            UNION ALL
+            SELECT
+                fc.id, fc.feed_post_id AS target_id, 'feed' AS source,
+                fc.author_name, fc.content, fc.status, fc.created_at,
+                CASE WHEN f.title != '' THEN f.title ELSE substr(f.caption, 1, 60) END AS post_title
+            FROM feed_comments fc
+            JOIN feed_posts f ON f.id = fc.feed_post_id
+            {where_feed}
+        ) combined
+        ORDER BY CASE WHEN status = 'pending' THEN 0 ELSE 1 END, created_at DESC, id DESC
+    """
     with get_connection() as conn:
         rows = conn.execute(sql, params).fetchall()
     return web.json_response([dict(r) for r in rows])
+
+
+async def api_admin_moderate_feed_comment(request: web.Request) -> web.Response:
+    require_admin(request)
+    comment_id = int(request.match_info["id"])
+    body = await request.json()
+    action = body.get("action")
+
+    with get_connection() as conn:
+        if action == "delete":
+            conn.execute("DELETE FROM feed_comments WHERE id = ?", (comment_id,))
+            return web.json_response({"id": comment_id, "deleted": True})
+        if action in {"approved", "rejected", "pending"}:
+            conn.execute(
+                "UPDATE feed_comments SET status = ? WHERE id = ?", (action, comment_id)
+            )
+            return web.json_response({"id": comment_id, "status": action})
+
+    raise web.HTTPBadRequest(
+        text=json.dumps({"error": "Ação inválida."}),
+        content_type="application/json",
+    )
 
 
 async def api_admin_moderate_comment(request: web.Request) -> web.Response:
@@ -758,6 +1105,10 @@ def create_app() -> web.Application:
     app.router.add_get("/admin", handle_admin_page)
 
     app.router.add_get("/api/syndromes", api_list_syndromes)
+    app.router.add_get("/api/feed", api_list_feed)
+    app.router.add_get("/api/feed/{id:\\d+}", api_get_feed_item)
+    app.router.add_post("/api/feed/{id:\\d+}/like", api_like_feed_item)
+    app.router.add_post("/api/feed/{id:\\d+}/comments", api_create_feed_comment)
     app.router.add_get("/api/posts", api_list_posts)
     app.router.add_post("/api/posts", api_create_post)
     app.router.add_get("/api/posts/{id:\\d+}", api_get_post)
@@ -767,15 +1118,21 @@ def create_app() -> web.Application:
     app.router.add_post("/api/admin/login", api_admin_login)
     app.router.add_post("/api/admin/logout", api_admin_logout)
     app.router.add_get("/api/admin/overview", api_admin_overview)
+    app.router.add_post("/api/admin/feed/upload", api_admin_upload_feed_media)
+    app.router.add_post("/api/admin/feed", api_admin_create_feed_post)
+    app.router.add_patch("/api/admin/feed/{id:\\d+}", api_admin_manage_feed_post)
+    app.router.add_post("/api/admin/feed/{id:\\d+}", api_admin_manage_feed_post)
     app.router.add_get("/api/admin/posts", api_admin_list_posts)
     app.router.add_patch("/api/admin/posts/{id:\\d+}", api_admin_moderate_post)
     app.router.add_get("/api/admin/comments", api_admin_list_comments)
     app.router.add_patch("/api/admin/comments/{id:\\d+}", api_admin_moderate_comment)
+    app.router.add_patch("/api/admin/feed-comments/{id:\\d+}", api_admin_moderate_feed_comment)
     app.router.add_post("/api/admin/settings", api_admin_update_settings)
     app.router.add_post("/api/admin/gemini", api_admin_gemini)
     app.router.add_post("/api/admin/syndromes", api_admin_create_syndrome)
 
     app.router.add_static("/static", STATIC_DIR)
+    app.router.add_static("/data/uploads", UPLOADS_DIR)
     return app
 
 

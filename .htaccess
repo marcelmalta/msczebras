@@ -6,6 +6,9 @@ DirectoryIndex index.php
   CGIPassAuth On
   RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
+  # Permite acesso público SOMENTE a arquivos de mídia seguros enviados pelo admin em data/uploads/
+  RewriteRule ^data/uploads/[a-zA-Z0-9._-]+\.(jpe?g|png|webp|gif|mp4|webm)$ - [L,NC]
+
   # Bloqueia acesso externo direto ao banco SQLite, credenciais e arquivos internos
   RewriteRule ^(\.git|data)/ - [F,L]
   RewriteRule ^(config\.php|app\.py|database\.py|Dockerfile|requirements\.txt|README\.md)$ - [F,L]

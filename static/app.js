@@ -1,6 +1,8 @@
 let syndromes = [];
 let activeSyndromeSlug = "sqm";
+let activeFeedCategory = "all";
 let currentModalPostId = null;
+let currentModalMode = "post"; // "post" | "feed"
 
 const SUPPORTED_LANGS = ["pt", "en", "es", "fr", "de", "it"];
 const LOCALE_MAP = {
@@ -121,6 +123,10 @@ function applyStaticTranslations() {
     el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
   });
 
+  document.querySelectorAll("[data-feed-cat-label]").forEach((el) => {
+    el.textContent = translateCategory(el.getAttribute("data-feed-cat-label"));
+  });
+
   // Atualiza rótulos das categorias nos selects mantendo os valores originais do banco
   ["filter-category", "post-category"].forEach((selId) => {
     const sel = document.getElementById(selId);
@@ -163,6 +169,229 @@ function applyStaticTranslations() {
     syncIcons();
   });
 })();
+
+function isFeedLiked(feedId) {
+  try {
+    const list = JSON.parse(localStorage.getItem("mcs_zebras_feed_likes") || "[]");
+    return Array.isArray(list) && list.includes(feedId);
+  } catch {
+    return false;
+  }
+}
+
+function markFeedLiked(feedId) {
+  try {
+    const list = JSON.parse(localStorage.getItem("mcs_zebras_feed_likes") || "[]");
+    if (Array.isArray(list) && !list.includes(feedId)) {
+      list.push(feedId);
+      localStorage.setItem("mcs_zebras_feed_likes", JSON.stringify(list));
+    }
+  } catch {}
+}
+
+function formatHashtags(escapedText) {
+  return escapedText.replace(/(^|\s)(#[\p{L}\p{N}_]+)/gu, '$1<span class="hashtag">$2</span>');
+}
+
+function renderMediaBlock(mediaType, mediaUrl, clickableFeedId = null, inModal = false) {
+  if (!mediaUrl || mediaType === "none") return "";
+  const safeUrl = escapeHtml(mediaUrl);
+  if (mediaType === "video") {
+    return `<div class="${inModal ? "modal-media-box" : "feed-media"}">
+      <video src="${safeUrl}" controls playsinline preload="metadata"></video>
+    </div>`;
+  }
+  if (mediaType === "embed") {
+    const isVert = mediaUrl.includes("instagram.com/") || mediaUrl.includes("/shorts/");
+    return `<div class="${inModal ? "modal-media-box" : "feed-media"}">
+      <div class="feed-embed-wrap ${isVert ? "embed-vertical" : ""}">
+        <iframe src="${safeUrl}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>`;
+  }
+  const clickAttr = clickableFeedId ? `data-open-feed="${clickableFeedId}"` : "";
+  return `<div class="${inModal ? "modal-media-box" : "feed-media"}">
+    <img src="${safeUrl}" alt="" loading="lazy" ${clickAttr} />
+  </div>`;
+}
+
+async function loadFeed() {
+  const gridEl = document.getElementById("feed-grid");
+  if (!gridEl) return;
+
+  const params = new URLSearchParams();
+  params.set("lang", currentLang);
+  if (activeFeedCategory !== "all") {
+    params.set("category", activeFeedCategory);
+  }
+
+  const res = await fetch(`/api/feed?${params.toString()}`);
+  const items = await res.json();
+
+  if (!items.length) {
+    gridEl.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;"><p>${escapeHtml(t("feed_empty"))}</p></div>`;
+    return;
+  }
+
+  const zebraMiniSvg = `<svg width="18" height="18" viewBox="0 0 32 32" fill="none"><path d="M7 9.5L22.5 25" stroke="white" stroke-width="3.2" stroke-linecap="round"/><path d="M13 6.5L25.5 19" stroke="white" stroke-width="3.2" stroke-linecap="round"/><path d="M6.5 17L15 25.5" stroke="white" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+
+  gridEl.innerHTML = items
+    .map((item) => {
+      const likedClass = isFeedLiked(item.id) ? "hugged" : "";
+      const pinBadge = item.pinned
+        ? `<span class="badge badge-syndrome">📌 ${escapeHtml(t("feed_pinned"))}</span>`
+        : "";
+      const aiBadge = item.is_translated
+        ? `<span class="badge badge-category">✨ ${escapeHtml(t("translated_badge"))}</span>`
+        : "";
+      const shortCaption =
+        item.caption.length > 260 ? item.caption.slice(0, 260) + "…" : item.caption;
+
+      return `
+      <article class="feed-card" id="feed-card-${item.id}">
+        <div class="feed-card-header">
+          <div class="author-row">
+            <div class="feed-brand-mini" aria-hidden="true">${zebraMiniSvg}</div>
+            <div class="author-info">
+              <strong>${escapeHtml(item.author_name)}</strong>
+              <span>${formatDate(item.created_at)}</span>
+            </div>
+          </div>
+          <div class="post-meta">
+            ${pinBadge}
+            <span class="badge badge-category">${escapeHtml(translateCategory(item.category))}</span>
+          </div>
+        </div>
+
+        ${renderMediaBlock(item.media_type, item.media_url, item.id, false)}
+
+        <div class="feed-body">
+          ${item.title ? `<h3 data-open-feed="${item.id}">${escapeHtml(item.title)}</h3>` : ""}
+          <p class="feed-caption">${formatHashtags(escapeHtml(shortCaption))}</p>
+          ${aiBadge ? `<div style="margin-bottom: 10px;">${aiBadge}</div>` : ""}
+
+          <div class="feed-actions">
+            <div class="feed-actions-left">
+              <button class="btn btn-accent btn-sm ${likedClass}" data-like-feed="${item.id}">
+                💚 <span>${item.likes_count}</span>
+              </button>
+              <button class="btn btn-secondary btn-sm" data-open-feed="${item.id}">
+                💬 ${escapeHtml(t("comments_btn"))} (${item.comments_count})
+              </button>
+            </div>
+            <button class="btn btn-secondary btn-sm" data-share-feed="${item.id}" data-share-title="${escapeHtml(item.title || "MCS Zebras")}">
+              🔗 ${escapeHtml(t("feed_share"))}
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+    })
+    .join("");
+
+  gridEl.querySelectorAll("[data-open-feed]").forEach((el) => {
+    el.addEventListener("click", () => openFeedModal(Number(el.dataset.openFeed)));
+  });
+
+  gridEl.querySelectorAll("[data-like-feed]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = Number(btn.dataset.likeFeed);
+      const r = await fetch(`/api/feed/${id}/like`, { method: "POST" });
+      if (r.ok) {
+        const data = await r.json();
+        btn.querySelector("span").textContent = data.likes_count;
+        btn.classList.add("hugged");
+        markFeedLiked(id);
+      }
+    });
+  });
+
+  gridEl.querySelectorAll("[data-share-feed]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.shareFeed;
+      const shareUrl = `${location.origin}${location.pathname}#feed-${id}`;
+      const title = btn.dataset.shareTitle || "MCS Zebras";
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, url: shareUrl });
+          return;
+        } catch {}
+      }
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        const orig = btn.innerHTML;
+        btn.textContent = `✓ ${t("feed_copied")}`;
+        setTimeout(() => {
+          btn.innerHTML = orig;
+        }, 1800);
+      } catch {}
+    });
+  });
+}
+
+async function openFeedModal(feedId) {
+  currentModalMode = "feed";
+  currentModalPostId = feedId;
+  document.getElementById("comment-feedback").innerHTML = "";
+  const res = await fetch(`/api/feed/${feedId}?lang=${encodeURIComponent(currentLang)}`);
+  if (!res.ok) return;
+  const item = await res.json();
+
+  const aiBadge = item.is_translated
+    ? `<span class="badge badge-category">✨ ${escapeHtml(t("translated_badge"))}</span>`
+    : "";
+
+  document.getElementById("modal-meta").innerHTML = `
+    <span class="badge badge-syndrome">${escapeHtml(translateCategory(item.category))}</span>
+    ${aiBadge}
+    <span>${escapeHtml(t("modal_by"))} <strong>${escapeHtml(item.author_name)}</strong> • ${formatDate(item.created_at)}</span>
+  `;
+  document.getElementById("modal-media").innerHTML = renderMediaBlock(
+    item.media_type,
+    item.media_url,
+    null,
+    true
+  );
+  const titleEl = document.getElementById("modal-title");
+  titleEl.textContent = item.title || "";
+  titleEl.style.display = item.title ? "block" : "none";
+
+  document.getElementById("modal-content").innerHTML = formatHashtags(escapeHtml(item.caption));
+  document.getElementById("modal-hugs").textContent = item.likes_count;
+
+  const modalHugBtn = document.getElementById("modal-hug-btn");
+  modalHugBtn.classList.toggle("hugged", isFeedLiked(item.id));
+
+  const commentsEl = document.getElementById("modal-comments");
+  if (!item.comments.length) {
+    commentsEl.innerHTML = `<p style="color: var(--text-muted); font-size: 0.92rem;">${escapeHtml(t("modal_no_comments"))}</p>`;
+  } else {
+    commentsEl.innerHTML = item.comments
+      .map(
+        (c) => `
+        <div class="comment-item">
+          <div class="comment-head">
+            <strong>${escapeHtml(localizeAuthor(c.author_name))}</strong>
+            <span>${c.is_translated ? "✨ " : ""}${formatDate(c.created_at)}</span>
+          </div>
+          <p style="white-space: pre-line; font-size: 0.94rem;">${escapeHtml(c.content)}</p>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  document.getElementById("post-modal").classList.add("open");
+}
+
+document.querySelectorAll("[data-feed-cat]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-feed-cat]").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeFeedCategory = btn.dataset.feedCat;
+    loadFeed();
+  });
+});
 
 async function loadSyndromes() {
   const res = await fetch(`/api/syndromes?lang=${encodeURIComponent(currentLang)}`);
@@ -348,8 +577,11 @@ async function loadPosts() {
 }
 
 async function openPostModal(postId) {
+  currentModalMode = "post";
   currentModalPostId = postId;
   document.getElementById("comment-feedback").innerHTML = "";
+  document.getElementById("modal-media").innerHTML = "";
+  document.getElementById("modal-title").style.display = "block";
   const res = await fetch(`/api/posts/${postId}?lang=${encodeURIComponent(currentLang)}`);
   if (!res.ok) return;
   const post = await res.json();
@@ -407,6 +639,17 @@ document.getElementById("post-modal").addEventListener("click", (e) => {
 
 document.getElementById("modal-hug-btn").addEventListener("click", async () => {
   if (!currentModalPostId) return;
+  if (currentModalMode === "feed") {
+    const r = await fetch(`/api/feed/${currentModalPostId}/like`, { method: "POST" });
+    if (r.ok) {
+      const data = await r.json();
+      document.getElementById("modal-hugs").textContent = data.likes_count;
+      document.getElementById("modal-hug-btn").classList.add("hugged");
+      markFeedLiked(currentModalPostId);
+      loadFeed();
+    }
+    return;
+  }
   const r = await fetch(`/api/posts/${currentModalPostId}/hug`, { method: "POST" });
   if (r.ok) {
     const data = await r.json();
@@ -453,7 +696,12 @@ document.getElementById("comment-form").addEventListener("submit", async (e) => 
     content: document.getElementById("comment-content").value,
   };
 
-  const res = await fetch(`/api/posts/${currentModalPostId}/comments`, {
+  const endpoint =
+    currentModalMode === "feed"
+      ? `/api/feed/${currentModalPostId}/comments`
+      : `/api/posts/${currentModalPostId}/comments`;
+
+  const res = await fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -465,8 +713,13 @@ document.getElementById("comment-form").addEventListener("submit", async (e) => 
     feedback.innerHTML = `<div class="alert alert-success">${escapeHtml(msg)}</div>`;
     document.getElementById("comment-content").value = "";
     if (data.status === "approved") {
-      await openPostModal(currentModalPostId);
-      loadPosts();
+      if (currentModalMode === "feed") {
+        await openFeedModal(currentModalPostId);
+        loadFeed();
+      } else {
+        await openPostModal(currentModalPostId);
+        loadPosts();
+      }
     }
   } else {
     feedback.innerHTML = `<div class="alert alert-error">${escapeHtml(data.error || "Erro ao comentar.")}</div>`;
@@ -487,13 +740,23 @@ document.getElementById("filter-search").addEventListener("input", loadPosts);
     currentLang = SUPPORTED_LANGS.includes(e.target.value) ? e.target.value : "pt";
     localStorage.setItem("mcs_zebras_lang", currentLang);
     applyStaticTranslations();
-    await loadSyndromes();
+    await Promise.all([loadFeed(), loadSyndromes()]);
     await loadPosts();
     if (currentModalPostId && document.getElementById("post-modal").classList.contains("open")) {
-      await openPostModal(currentModalPostId);
+      if (currentModalMode === "feed") {
+        await openFeedModal(currentModalPostId);
+      } else {
+        await openPostModal(currentModalPostId);
+      }
     }
   });
 })();
 
 applyStaticTranslations();
+loadFeed().then(() => {
+  const m = (location.hash || "").match(/^#feed-(\d+)$/);
+  if (m) {
+    openFeedModal(Number(m[1]));
+  }
+});
 loadSyndromes().then(loadPosts);

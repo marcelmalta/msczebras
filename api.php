@@ -100,6 +100,29 @@ function init_db(PDO $pdo): void {
             created_at TEXT NOT NULL,
             PRIMARY KEY (source_hash, target_lang)
         );
+
+        CREATE TABLE IF NOT EXISTS feed_posts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            category TEXT NOT NULL,
+            title TEXT NOT NULL DEFAULT '',
+            caption TEXT NOT NULL,
+            media_type TEXT NOT NULL DEFAULT 'none',
+            media_url TEXT NOT NULL DEFAULT '',
+            author_name TEXT NOT NULL DEFAULT 'Equipe MCS Zebras',
+            likes_count INTEGER NOT NULL DEFAULT 0,
+            pinned INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS feed_comments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            feed_post_id INTEGER NOT NULL,
+            author_name TEXT NOT NULL,
+            content TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending',
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (feed_post_id) REFERENCES feed_posts(id) ON DELETE CASCADE
+        );
     ");
 
     $stmt = $pdo->prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('comment_moderation', 'require_approval')");
@@ -110,6 +133,15 @@ function init_db(PDO $pdo): void {
     $count = (int)$pdo->query("SELECT COUNT(*) FROM syndromes")->fetchColumn();
     if ($count === 0) {
         seed_data($pdo);
+    }
+
+    $feedSeeded = $pdo->query("SELECT value FROM settings WHERE key = 'feed_seeded'")->fetchColumn();
+    if (!$feedSeeded) {
+        $feedCount = (int)$pdo->query("SELECT COUNT(*) FROM feed_posts")->fetchColumn();
+        if ($feedCount === 0) {
+            seed_feed_data($pdo);
+        }
+        $pdo->prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('feed_seeded', '1')")->execute();
     }
 }
 
@@ -257,6 +289,74 @@ function seed_data(PDO $pdo): void {
     foreach ($comments as $c) {
         $insComment->execute($c);
     }
+}
+
+function seed_feed_data(PDO $pdo): void {
+    $ts = now_iso();
+    $feedPosts = [
+        [
+            'Conscientização',
+            'Bem-vindos ao Feed Oficial do MCS Zebras',
+            "Criamos este espaço para compartilhar notícias, materiais educativos, vídeos e campanhas sobre a SQM / MCS (Sensibilidade Química Múltipla) e síndromes raras associadas.\n\nAqui você pode acompanhar as novidades oficiais da coordenação, deixar seu apoio e comentar em cada publicação! 💚🦓\n\n#MCSZebras #SQM #SensibilidadeQuimicaMultipla #DoencasRaras",
+            'image',
+            '/static/feed-welcome.svg',
+            'Coordenação MCS Zebras',
+            18,
+            1,
+            $ts,
+        ],
+        [
+            'Dica Prática',
+            'Ambientes sem fragrância salvam rotinas',
+            "Para quem convive com SQM / MCS ou Síndrome de Ativação Mastocitária (SAM), perfumes sintéticos, sprays aromatizadores e amaciantes comuns podem desencadear enxaqueca severa, falta de ar e névoa mental em minutos.\n\nPequenas atitudes em clínicas, escritórios e reuniões familiares transformam a acessibilidade de quem vive com uma condição invisível.\n\n#Acessibilidade #AmbienteSemPerfume #SQMBrasil #Zebras",
+            'image',
+            '/static/feed-sqm-tips.svg',
+            'Coordenação MCS Zebras',
+            24,
+            0,
+            $ts,
+        ],
+    ];
+    $ins = $pdo->prepare("
+        INSERT INTO feed_posts (category, title, caption, media_type, media_url, author_name, likes_count, pinned, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ");
+    foreach ($feedPosts as $fp) {
+        $ins->execute($fp);
+    }
+}
+
+function parse_external_media_url(string $url): array {
+    $u = trim($url);
+    if ($u === '') {
+        return ['none', ''];
+    }
+    if (str_starts_with($u, '/data/uploads/') || str_starts_with($u, '/static/')) {
+        if (preg_match('/\.(mp4|webm)$/i', $u)) {
+            return ['video', $u];
+        }
+        return ['image', $u];
+    }
+    if (!preg_match('#^https?://#i', $u)) {
+        return ['none', ''];
+    }
+    // YouTube watch / youtu.be / shorts / embed
+    if (preg_match('#(?:youtube\.com/(?:watch\?v=|shorts/|embed/)|youtu\.be/)([A-Za-z0-9_-]{6,20})#i', $u, $m)) {
+        return ['embed', 'https://www.youtube.com/embed/' . $m[1]];
+    }
+    // Vimeo
+    if (preg_match('#vimeo\.com/(?:video/)?(\d+)#i', $u, $m)) {
+        return ['embed', 'https://player.vimeo.com/video/' . $m[1]];
+    }
+    // Instagram Post / Reel
+    if (preg_match('#instagram\.com/(p|reel|tv)/([A-Za-z0-9_-]+)#i', $u, $m)) {
+        return ['embed', 'https://www.instagram.com/' . strtolower($m[1]) . '/' . $m[2] . '/embed'];
+    }
+    // Direct video URL
+    if (preg_match('#\.(mp4|webm)(\?.*)?$#i', $u)) {
+        return ['video', $u];
+    }
+    return ['image', $u];
 }
 
 function read_json_body(): array {
@@ -557,6 +657,160 @@ if ($route === '') {
 
 // --- Public Endpoints ---
 
+if ($route === 'feed' && $method === 'GET') {
+    $lang = normalize_lang((string)($_GET['lang'] ?? 'pt'));
+    $category = trim((string)($_GET['category'] ?? ''));
+
+    $sql = "
+        SELECT
+            f.id, f.category, f.title, f.caption, f.media_type, f.media_url,
+            f.author_name, f.likes_count, f.pinned, f.created_at,
+            (SELECT COUNT(*) FROM feed_comments fc WHERE fc.feed_post_id = f.id AND fc.status = 'approved') AS comments_count
+        FROM feed_posts f
+    ";
+    $params = [];
+    if ($category !== '' && $category !== 'all') {
+        $sql .= " WHERE f.category = ?";
+        $params[] = $category;
+    }
+    $sql .= " ORDER BY f.pinned DESC, f.id DESC";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    $rows = $stmt->fetchAll();
+
+    $toTranslate = [];
+    foreach ($rows as &$r) {
+        $r['id'] = (int)$r['id'];
+        $r['likes_count'] = (int)$r['likes_count'];
+        $r['pinned'] = (bool)$r['pinned'];
+        $r['comments_count'] = (int)$r['comments_count'];
+        $r['is_translated'] = false;
+        if ($lang !== 'pt') {
+            if ($r['title'] !== '') $toTranslate[] = $r['title'];
+            if ($r['caption'] !== '') $toTranslate[] = $r['caption'];
+        }
+    }
+
+    if ($lang !== 'pt' && !empty($toTranslate)) {
+        $trMap = translate_texts_batch($pdo, $toTranslate, $lang);
+        foreach ($rows as &$r) {
+            $changed = false;
+            if ($r['title'] !== '' && isset($trMap[$r['title']])) {
+                $r['title'] = $trMap[$r['title']];
+                $changed = true;
+            }
+            if ($r['caption'] !== '' && isset($trMap[$r['caption']])) {
+                $r['caption'] = $trMap[$r['caption']];
+                $changed = true;
+            }
+            $r['is_translated'] = $changed;
+        }
+    }
+
+    json_out($rows);
+}
+
+if (preg_match('#^feed/(\d+)$#', $route, $m) && $method === 'GET') {
+    $lang = normalize_lang((string)($_GET['lang'] ?? 'pt'));
+    $feedId = (int)$m[1];
+    $stmt = $pdo->prepare("SELECT * FROM feed_posts WHERE id = ?");
+    $stmt->execute([$feedId]);
+    $item = $stmt->fetch();
+    if (!$item) {
+        json_out(['error' => 'Publicação não encontrada.'], 404);
+    }
+    $item['id'] = (int)$item['id'];
+    $item['likes_count'] = (int)$item['likes_count'];
+    $item['pinned'] = (bool)$item['pinned'];
+    $item['is_translated'] = false;
+
+    $cstmt = $pdo->prepare("
+        SELECT id, feed_post_id, author_name, content, created_at
+        FROM feed_comments
+        WHERE feed_post_id = ? AND status = 'approved'
+        ORDER BY id ASC
+    ");
+    $cstmt->execute([$feedId]);
+    $comments = $cstmt->fetchAll();
+
+    $toTranslate = [];
+    if ($lang !== 'pt') {
+        if ($item['title'] !== '') $toTranslate[] = $item['title'];
+        if ($item['caption'] !== '') $toTranslate[] = $item['caption'];
+    }
+    foreach ($comments as &$c) {
+        $c['id'] = (int)$c['id'];
+        $c['feed_post_id'] = (int)$c['feed_post_id'];
+        $c['is_translated'] = false;
+        if ($lang !== 'pt') {
+            $toTranslate[] = $c['content'];
+        }
+    }
+
+    if ($lang !== 'pt' && !empty($toTranslate)) {
+        $trMap = translate_texts_batch($pdo, $toTranslate, $lang);
+        if (($item['title'] !== '' && isset($trMap[$item['title']])) || isset($trMap[$item['caption']])) {
+            if ($item['title'] !== '') $item['title'] = $trMap[$item['title']] ?? $item['title'];
+            $item['caption'] = $trMap[$item['caption']] ?? $item['caption'];
+            $item['is_translated'] = true;
+        }
+        foreach ($comments as &$c) {
+            if (isset($trMap[$c['content']])) {
+                $c['content'] = $trMap[$c['content']];
+                $c['is_translated'] = true;
+            }
+        }
+    }
+
+    $item['comments'] = $comments;
+    json_out($item);
+}
+
+if (preg_match('#^feed/(\d+)/like$#', $route, $m) && $method === 'POST') {
+    $feedId = (int)$m[1];
+    $upd = $pdo->prepare("UPDATE feed_posts SET likes_count = likes_count + 1 WHERE id = ?");
+    $upd->execute([$feedId]);
+    if ($upd->rowCount() === 0) {
+        json_out(['error' => 'Publicação não encontrada.'], 404);
+    }
+    $sel = $pdo->prepare("SELECT likes_count FROM feed_posts WHERE id = ?");
+    $sel->execute([$feedId]);
+    json_out(['id' => $feedId, 'likes_count' => (int)$sel->fetchColumn()]);
+}
+
+if (preg_match('#^feed/(\d+)/comments$#', $route, $m) && $method === 'POST') {
+    $feedId = (int)$m[1];
+    $body = read_json_body();
+    $author = clean_text($body['author_name'] ?? '', 60) ?: 'Anônimo(a)';
+    $content = clean_text($body['content'] ?? '', 2000);
+
+    if (mb_strlen($content, 'UTF-8') < 2) {
+        json_out(['error' => 'Escreva uma mensagem antes de enviar.'], 400);
+    }
+
+    $chk = $pdo->prepare("SELECT id FROM feed_posts WHERE id = ?");
+    $chk->execute([$feedId]);
+    if (!$chk->fetch()) {
+        json_out(['error' => 'Publicação não encontrada.'], 404);
+    }
+
+    $mode = (string)($pdo->query("SELECT value FROM settings WHERE key = 'comment_moderation'")->fetchColumn() ?: 'require_approval');
+    $initialStatus = ($mode === 'require_approval') ? 'pending' : 'approved';
+
+    $ins = $pdo->prepare("
+        INSERT INTO feed_comments (feed_post_id, author_name, content, status, created_at)
+        VALUES (?, ?, ?, ?, ?)
+    ");
+    $ins->execute([$feedId, $author, $content, $initialStatus, now_iso()]);
+
+    $msg = ($initialStatus === 'pending')
+        ? 'Comentário enviado! Ele ficará visível assim que o administrador aprovar.'
+        : 'Comentário publicado com sucesso!';
+
+    json_out(['id' => (int)$pdo->lastInsertId(), 'status' => $initialStatus, 'message' => $msg], 201);
+}
+
 if ($route === 'syndromes' && $method === 'GET') {
     $lang = normalize_lang((string)($_GET['lang'] ?? 'pt'));
     $rows = $pdo->query("SELECT * FROM syndromes ORDER BY featured DESC, id ASC")->fetchAll();
@@ -841,11 +1095,16 @@ if ($route === 'admin/overview' && $method === 'GET') {
     $mode = (string)($pdo->query("SELECT value FROM settings WHERE key = 'comment_moderation'")->fetchColumn() ?: 'require_approval');
     $gKey = get_gemini_api_key($pdo);
     $gModel = get_setting($pdo, 'gemini_model', 'gemini-3.5-flash-lite');
+    $pendingComments = (int)$pdo->query("SELECT COUNT(*) FROM comments WHERE status = 'pending'")->fetchColumn()
+        + (int)$pdo->query("SELECT COUNT(*) FROM feed_comments WHERE status = 'pending'")->fetchColumn();
+    $approvedComments = (int)$pdo->query("SELECT COUNT(*) FROM comments WHERE status = 'approved'")->fetchColumn()
+        + (int)$pdo->query("SELECT COUNT(*) FROM feed_comments WHERE status = 'approved'")->fetchColumn();
     json_out([
         'pending_posts' => (int)$pdo->query("SELECT COUNT(*) FROM posts WHERE status = 'pending'")->fetchColumn(),
         'approved_posts' => (int)$pdo->query("SELECT COUNT(*) FROM posts WHERE status = 'approved'")->fetchColumn(),
-        'pending_comments' => (int)$pdo->query("SELECT COUNT(*) FROM comments WHERE status = 'pending'")->fetchColumn(),
-        'approved_comments' => (int)$pdo->query("SELECT COUNT(*) FROM comments WHERE status = 'approved'")->fetchColumn(),
+        'feed_posts_count' => (int)$pdo->query("SELECT COUNT(*) FROM feed_posts")->fetchColumn(),
+        'pending_comments' => $pendingComments,
+        'approved_comments' => $approvedComments,
         'syndromes_count' => (int)$pdo->query("SELECT COUNT(*) FROM syndromes")->fetchColumn(),
         'comment_moderation' => $mode,
         'has_gemini_key' => $gKey !== '',
@@ -853,6 +1112,131 @@ if ($route === 'admin/overview' && $method === 'GET') {
         'gemini_model' => $gModel,
         'cached_translations' => (int)$pdo->query("SELECT COUNT(*) FROM translations_cache")->fetchColumn(),
     ]);
+}
+
+if ($route === 'admin/feed/upload' && $method === 'POST') {
+    require_admin($pdo);
+    if (empty($_FILES['file']) || !is_array($_FILES['file'])) {
+        json_out(['error' => 'Nenhum arquivo enviado.'], 400);
+    }
+    $file = $_FILES['file'];
+    $errCode = (int)($file['error'] ?? UPLOAD_ERR_NO_FILE);
+    if ($errCode !== UPLOAD_ERR_OK) {
+        if ($errCode === UPLOAD_ERR_INI_SIZE || $errCode === UPLOAD_ERR_FORM_SIZE) {
+            json_out(['error' => 'O arquivo excede o tamanho máximo permitido pela hospedagem. Para vídeos longos, use um link do YouTube ou Instagram Reels.'], 400);
+        }
+        json_out(['error' => 'Falha no upload do arquivo (código ' . $errCode . ').'], 400);
+    }
+
+    $tmpPath = (string)$file['tmp_name'];
+    $origName = strtolower((string)($file['name'] ?? ''));
+    $ext = pathinfo($origName, PATHINFO_EXTENSION);
+
+    $mime = '';
+    if (function_exists('finfo_open')) {
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        if ($finfo) {
+            $mime = (string)finfo_file($finfo, $tmpPath);
+            finfo_close($finfo);
+        }
+    }
+    if ($mime === '') {
+        $mime = strtolower((string)($file['type'] ?? ''));
+    }
+
+    $allowedMap = [
+        'image/jpeg' => ['jpg', 'image'],
+        'image/png' => ['png', 'image'],
+        'image/webp' => ['webp', 'image'],
+        'image/gif' => ['gif', 'image'],
+        'video/mp4' => ['mp4', 'video'],
+        'video/webm' => ['webm', 'video'],
+    ];
+
+    if (!isset($allowedMap[$mime])) {
+        json_out(['error' => 'Formato não permitido. Envie imagem (JPG, PNG, WebP, GIF) ou vídeo curto (MP4, WebM).'], 400);
+    }
+
+    [$safeExt, $mediaType] = $allowedMap[$mime];
+    $uploadsDir = dirname(SQM_DB_FILE) . '/uploads';
+    if (!is_dir($uploadsDir)) {
+        mkdir($uploadsDir, 0755, true);
+    }
+    $htFile = $uploadsDir . '/.htaccess';
+    if (!file_exists($htFile)) {
+        file_put_contents($htFile, "Options -Indexes\n<FilesMatch \"\\.(php|phtml|phar|cgi|pl|py)$\">\n  Require all denied\n</FilesMatch>\n");
+    }
+
+    $filename = 'feed_' . gmdate('Ymd_His') . '_' . bin2hex(random_bytes(5)) . '.' . $safeExt;
+    $dest = $uploadsDir . '/' . $filename;
+    if (!move_uploaded_file($tmpPath, $dest)) {
+        json_out(['error' => 'Não foi possível salvar o arquivo enviado.'], 500);
+    }
+
+    json_out([
+        'media_url' => '/data/uploads/' . $filename,
+        'media_type' => $mediaType,
+    ], 201);
+}
+
+if ($route === 'admin/feed' && $method === 'POST') {
+    require_admin($pdo);
+    $body = read_json_body();
+    $allowedCats = ['Notícia', 'Conscientização', 'Dica Prática', 'Evento', 'Pesquisa'];
+    $category = clean_text($body['category'] ?? '', 40);
+    if (!in_array($category, $allowedCats, true)) {
+        $category = 'Notícia';
+    }
+    $title = clean_text($body['title'] ?? '', 140);
+    $caption = clean_text($body['caption'] ?? '', 5000);
+    $author = clean_text($body['author_name'] ?? '', 60) ?: 'Coordenação MCS Zebras';
+    $pinned = !empty($body['pinned']) ? 1 : 0;
+    $rawMediaUrl = clean_text($body['media_url'] ?? '', 600);
+
+    if (mb_strlen($caption, 'UTF-8') < 3 && $title === '') {
+        json_out(['error' => 'Escreva uma legenda ou título para a publicação.'], 400);
+    }
+
+    [$mediaType, $mediaUrl] = parse_external_media_url($rawMediaUrl);
+
+    $ins = $pdo->prepare("
+        INSERT INTO feed_posts (category, title, caption, media_type, media_url, author_name, likes_count, pinned, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)
+    ");
+    $ins->execute([$category, $title, $caption, $mediaType, $mediaUrl, $author, $pinned, now_iso()]);
+
+    json_out(['id' => (int)$pdo->lastInsertId(), 'ok' => true], 201);
+}
+
+if (preg_match('#^admin/feed/(\d+)$#', $route, $m) && in_array($method, ['PATCH', 'POST'], true)) {
+    require_admin($pdo);
+    $feedId = (int)$m[1];
+    $body = read_json_body();
+    $action = (string)($body['action'] ?? '');
+
+    if ($action === 'delete') {
+        $sel = $pdo->prepare("SELECT media_url FROM feed_posts WHERE id = ?");
+        $sel->execute([$feedId]);
+        $mUrl = (string)$sel->fetchColumn();
+        if (str_starts_with($mUrl, '/data/uploads/')) {
+            $localFile = dirname(SQM_DB_FILE) . '/uploads/' . basename($mUrl);
+            if (is_file($localFile)) {
+                @unlink($localFile);
+            }
+        }
+        $del = $pdo->prepare("DELETE FROM feed_posts WHERE id = ?");
+        $del->execute([$feedId]);
+        json_out(['id' => $feedId, 'deleted' => true]);
+    }
+
+    if ($action === 'pin' || $action === 'unpin') {
+        $pinVal = ($action === 'pin') ? 1 : 0;
+        $upd = $pdo->prepare("UPDATE feed_posts SET pinned = ? WHERE id = ?");
+        $upd->execute([$pinVal, $feedId]);
+        json_out(['id' => $feedId, 'pinned' => (bool)$pinVal]);
+    }
+
+    json_out(['error' => 'Ação inválida.'], 400);
 }
 
 if ($route === 'admin/gemini' && $method === 'POST') {
@@ -949,27 +1333,61 @@ if (preg_match('#^admin/posts/(\d+)$#', $route, $m) && in_array($method, ['PATCH
 if ($route === 'admin/comments' && $method === 'GET') {
     require_admin($pdo);
     $status = trim((string)($_GET['status'] ?? 'pending'));
-    $sql = "
-        SELECT
-            c.id, c.post_id, c.author_name, c.content, c.status, c.created_at,
-            p.title AS post_title
-        FROM comments c
-        JOIN posts p ON p.id = c.post_id
-    ";
+    $whereForum = '';
+    $whereFeed = '';
     $params = [];
     if (in_array($status, ['pending', 'approved', 'rejected'], true)) {
-        $sql .= " WHERE c.status = ?";
-        $params[] = $status;
+        $whereForum = " WHERE c.status = ?";
+        $whereFeed = " WHERE fc.status = ?";
+        $params = [$status, $status];
     }
-    $sql .= " ORDER BY CASE WHEN c.status = 'pending' THEN 0 ELSE 1 END, c.id DESC";
+
+    $sql = "
+        SELECT * FROM (
+            SELECT
+                c.id, c.post_id AS target_id, 'forum' AS source,
+                c.author_name, c.content, c.status, c.created_at,
+                p.title AS post_title
+            FROM comments c
+            JOIN posts p ON p.id = c.post_id
+            {$whereForum}
+            UNION ALL
+            SELECT
+                fc.id, fc.feed_post_id AS target_id, 'feed' AS source,
+                fc.author_name, fc.content, fc.status, fc.created_at,
+                CASE WHEN f.title != '' THEN f.title ELSE substr(f.caption, 1, 60) END AS post_title
+            FROM feed_comments fc
+            JOIN feed_posts f ON f.id = fc.feed_post_id
+            {$whereFeed}
+        ) combined
+        ORDER BY CASE WHEN status = 'pending' THEN 0 ELSE 1 END, created_at DESC, id DESC
+    ";
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
     $rows = $stmt->fetchAll();
     foreach ($rows as &$r) {
         $r['id'] = (int)$r['id'];
-        $r['post_id'] = (int)$r['post_id'];
+        $r['target_id'] = (int)$r['target_id'];
     }
     json_out($rows);
+}
+
+if (preg_match('#^admin/feed-comments/(\d+)$#', $route, $m) && in_array($method, ['PATCH', 'POST'], true)) {
+    require_admin($pdo);
+    $commentId = (int)$m[1];
+    $body = read_json_body();
+    $action = (string)($body['action'] ?? '');
+    if ($action === 'delete') {
+        $stmt = $pdo->prepare("DELETE FROM feed_comments WHERE id = ?");
+        $stmt->execute([$commentId]);
+        json_out(['id' => $commentId, 'deleted' => true]);
+    }
+    if (in_array($action, ['approved', 'rejected', 'pending'], true)) {
+        $stmt = $pdo->prepare("UPDATE feed_comments SET status = ? WHERE id = ?");
+        $stmt->execute([$action, $commentId]);
+        json_out(['id' => $commentId, 'status' => $action]);
+    }
+    json_out(['error' => 'Ação inválida.'], 400);
 }
 
 if (preg_match('#^admin/comments/(\d+)$#', $route, $m) && in_array($method, ['PATCH', 'POST'], true)) {

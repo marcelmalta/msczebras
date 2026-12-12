@@ -33,6 +33,7 @@
       </a>
 
       <nav class="nav-links">
+        <a href="#noticias" class="nav-link" data-i18n="nav_feed">Notícias</a>
         <a href="#conheca" class="nav-link" data-i18n="nav_guide">Conhecer a SQM</a>
         <a href="#comunidade" class="nav-link" data-i18n="nav_forum">Roda de Conversa</a>
 
@@ -140,6 +141,34 @@
           </div>
           <h3 data-i18n="bento_3_title">Comunidade global de síndromes raras</h3>
           <p data-i18n="bento_3_desc">Começamos pela SQM / MCS e acolhemos toda a comunidade de condições raras com tradução médica via IA.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="noticias" class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="feed_title">Notícias e Conteúdos Oficiais</h2>
+          <p data-i18n="feed_sub">Acompanhe novidades, vídeos, dicas práticas e campanhas publicadas pela coordenação do MCS Zebras.</p>
+        </div>
+      </div>
+
+      <div id="feed-chips" class="feed-chips">
+        <button class="tab-btn active" data-feed-cat="all" data-i18n="feed_all">Tudo</button>
+        <button class="tab-btn" data-feed-cat="Notícia" data-feed-cat-label="Notícia">Notícia</button>
+        <button class="tab-btn" data-feed-cat="Conscientização" data-feed-cat-label="Conscientização">Conscientização</button>
+        <button class="tab-btn" data-feed-cat="Dica Prática" data-feed-cat-label="Dica Prática">Dica Prática</button>
+        <button class="tab-btn" data-feed-cat="Evento" data-feed-cat-label="Evento">Evento</button>
+        <button class="tab-btn" data-feed-cat="Pesquisa" data-feed-cat-label="Pesquisa">Pesquisa</button>
+      </div>
+
+      <div id="feed-grid" class="feed-grid">
+        <div class="skeleton-card">
+          <div class="skeleton-line" style="width: 45%;"></div>
+          <div class="skeleton-line" style="width: 100%; height: 190px; border-radius: 14px;"></div>
+          <div class="skeleton-line" style="width: 85%;"></div>
         </div>
       </div>
     </div>
@@ -260,6 +289,7 @@
         <div id="modal-meta" class="post-meta"></div>
         <button id="close-modal" class="close-btn" aria-label="Fechar">✕</button>
       </div>
+      <div id="modal-media"></div>
       <h2 id="modal-title" style="margin-bottom: 12px; font-weight: 800; letter-spacing: -0.02em;"></h2>
       <p id="modal-content" style="white-space: pre-line; color: var(--text-main); margin-bottom: 20px; line-height: 1.7;"></p>
 

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="800" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2F9EC"/>
+      <stop offset="100%" stop-color="#DCEFD0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#bg2)"/>
+  <rect x="80" y="75" width="640" height="370" rx="28" fill="#FFFFFF" stroke="#C6E3B5" stroke-width="2"/>
+  <rect x="125" y="118" width="160" height="34" rx="17" fill="#EAF6E1"/>
+  <text x="205" y="140" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="800" fill="#367A3B">GUIA RÁPIDO SQM</text>
+  <text x="125" y="205" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="31" font-weight="800" fill="#18281B">Ambientes livres de fragrância</text>
+  <text x="125" y="245" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="31" font-weight="800" fill="#46964B">são acessibilidade real</text>
+  <circle cx="140" cy="300" r="7" fill="#46964B"/>
+  <text x="160" y="306" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#4E6352">Perfumes sintéticos e amaciantes podem desencadear crises</text>
+  <circle cx="140" cy="342" r="7" fill="#46964B"/>
+  <text x="160" y="348" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#4E6352">Ventilação natural e produtos neutros protegem a todos</text>
+  <circle cx="140" cy="384" r="7" fill="#46964B"/>
+  <text x="160" y="390" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#4E6352">Respeitar limites sensoriais é um ato de empatia</text>
+</svg>

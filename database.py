@@ -7,6 +7,8 @@ from pathlib import Path
 
 DATA_DIR = Path(os.environ.get("SQM_DATA_DIR", Path(__file__).parent))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
+UPLOADS_DIR = DATA_DIR / "uploads"
+UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = DATA_DIR / "sqm.db"
 
 
@@ -82,6 +84,29 @@ def init_db() -> None:
                 created_at TEXT NOT NULL,
                 PRIMARY KEY (source_hash, target_lang)
             );
+
+            CREATE TABLE IF NOT EXISTS feed_posts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                category TEXT NOT NULL,
+                title TEXT NOT NULL DEFAULT '',
+                caption TEXT NOT NULL,
+                media_type TEXT NOT NULL DEFAULT 'none',
+                media_url TEXT NOT NULL DEFAULT '',
+                author_name TEXT NOT NULL DEFAULT 'Coordenação MCS Zebras',
+                likes_count INTEGER NOT NULL DEFAULT 0,
+                pinned INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS feed_comments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                feed_post_id INTEGER NOT NULL,
+                author_name TEXT NOT NULL,
+                content TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending',
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (feed_post_id) REFERENCES feed_posts(id) ON DELETE CASCADE
+            );
             """
         )
 
@@ -98,6 +123,17 @@ def init_db() -> None:
         count = conn.execute("SELECT COUNT(*) FROM syndromes").fetchone()[0]
         if count == 0:
             seed_data(conn)
+
+        feed_seeded = conn.execute(
+            "SELECT value FROM settings WHERE key = 'feed_seeded'"
+        ).fetchone()
+        if not feed_seeded:
+            fcount = conn.execute("SELECT COUNT(*) FROM feed_posts").fetchone()[0]
+            if fcount == 0:
+                seed_feed_data(conn)
+            conn.execute(
+                "INSERT OR REPLACE INTO settings (key, value) VALUES ('feed_seeded', '1')"
+            )
 
 
 def seed_data(conn: sqlite3.Connection) -> None:
@@ -351,4 +387,53 @@ def seed_data(conn: sqlite3.Connection) -> None:
             VALUES (?, ?, ?, ?, ?)
             """,
             c,
+        )
+
+
+def seed_feed_data(conn: sqlite3.Connection) -> None:
+    ts = now_iso()
+    feed_posts = [
+        (
+            "Conscientização",
+            "Bem-vindos ao Feed Oficial do MCS Zebras",
+            (
+                "Criamos este espaço para compartilhar notícias, materiais educativos, vídeos e campanhas "
+                "sobre a SQM / MCS (Sensibilidade Química Múltipla) e síndromes raras associadas.\n\n"
+                "Aqui você pode acompanhar as novidades oficiais da coordenação, deixar seu apoio e comentar "
+                "em cada publicação! 💚🦓\n\n"
+                "#MCSZebras #SQM #SensibilidadeQuimicaMultipla #DoencasRaras"
+            ),
+            "image",
+            "/static/feed-welcome.svg",
+            "Coordenação MCS Zebras",
+            18,
+            1,
+            ts,
+        ),
+        (
+            "Dica Prática",
+            "Ambientes sem fragrância salvam rotinas",
+            (
+                "Para quem convive com SQM / MCS ou Síndrome de Ativação Mastocitária (SAM), perfumes sintéticos, "
+                "sprays aromatizadores e amaciantes comuns podem desencadear enxaqueca severa, falta de ar e névoa mental em minutos.\n\n"
+                "Pequenas atitudes em clínicas, escritórios e reuniões familiares transformam a acessibilidade "
+                "de quem vive com uma condição invisível.\n\n"
+                "#Acessibilidade #AmbienteSemPerfume #SQMBrasil #Zebras"
+            ),
+            "image",
+            "/static/feed-sqm-tips.svg",
+            "Coordenação MCS Zebras",
+            24,
+            0,
+            ts,
+        ),
+    ]
+    for fp in feed_posts:
+        conn.execute(
+            """
+            INSERT INTO feed_posts
+            (category, title, caption, media_type, media_url, author_name, likes_count, pinned, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            fp,
         )
