@@ -74,14 +74,25 @@ def init_db() -> None:
                 created_at TEXT NOT NULL,
                 FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
             );
+
+            CREATE TABLE IF NOT EXISTS translations_cache (
+                source_hash TEXT NOT NULL,
+                target_lang TEXT NOT NULL,
+                translated_text TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                PRIMARY KEY (source_hash, target_lang)
+            );
             """
         )
 
-        # Default setting: comments go through admin approval by default,
-        # and admin can switch to immediate publishing + post-moderation anytime.
+        # Default settings
         conn.execute(
             "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
             ("comment_moderation", "require_approval"),
+        )
+        conn.execute(
+            "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
+            ("gemini_model", "gemini-3.5-flash-lite"),
         )
 
         count = conn.execute("SELECT COUNT(*) FROM syndromes").fetchone()[0]

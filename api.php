@@ -92,10 +92,20 @@ function init_db(PDO $pdo): void {
             created_at TEXT NOT NULL,
             FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
         );
+
+        CREATE TABLE IF NOT EXISTS translations_cache (
+            source_hash TEXT NOT NULL,
+            target_lang TEXT NOT NULL,
+            translated_text TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            PRIMARY KEY (source_hash, target_lang)
+        );
     ");
 
     $stmt = $pdo->prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('comment_moderation', 'require_approval')");
     $stmt->execute();
+    $stmtModel = $pdo->prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('gemini_model', 'gemini-3.5-flash-lite')");
+    $stmtModel->execute();
 
     $count = (int)$pdo->query("SELECT COUNT(*) FROM syndromes")->fetchColumn();
     if ($count === 0) {
@@ -298,6 +308,243 @@ function require_admin(PDO $pdo): string {
     return $token;
 }
 
+// --- Tradução Médica via Gemini API + Cache SQLite ---
+
+function get_setting(PDO $pdo, string $key, string $default = ''): string {
+    $stmt = $pdo->prepare("SELECT value FROM settings WHERE key = ?");
+    $stmt->execute([$key]);
+    $val = $stmt->fetchColumn();
+    return ($val !== false && $val !== null) ? (string)$val : $default;
+}
+
+function set_setting(PDO $pdo, string $key, string $value): void {
+    $stmt = $pdo->prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)");
+    $stmt->execute([$key, $value]);
+}
+
+function get_gemini_api_key(PDO $pdo): string {
+    $dbKey = trim(get_setting($pdo, 'gemini_api_key', ''));
+    if ($dbKey !== '') {
+        return $dbKey;
+    }
+    return defined('SQM_ENV_GEMINI_KEY') ? trim((string)SQM_ENV_GEMINI_KEY) : '';
+}
+
+function mask_api_key(string $key): string {
+    $len = strlen($key);
+    if ($len === 0) return '';
+    if ($len <= 10) return str_repeat('•', $len);
+    return substr($key, 0, 6) . '••••' . substr($key, -4);
+}
+
+function normalize_lang(string $lang): string {
+    $l = strtolower(trim($lang));
+    return in_array($l, ['pt', 'en', 'es', 'fr', 'de', 'it'], true) ? $l : 'pt';
+}
+
+function call_gemini_generate_json(PDO $pdo, string $apiKey, string $preferredModel, string $systemPrompt, string $userJson, ?string &$errorOut = null): ?array {
+    if (!function_exists('curl_init')) {
+        $errorOut = 'Extensão cURL não disponível no PHP.';
+        return null;
+    }
+
+    $candidates = array_values(array_unique([$preferredModel, 'gemini-3.5-flash-lite', 'gemini-4-hydrogen']));
+    $discoveredFallback = get_setting($pdo, 'gemini_discovered_model', '');
+    if ($discoveredFallback !== '' && !in_array($discoveredFallback, $candidates, true)) {
+        $candidates[] = $discoveredFallback;
+    }
+
+    $payload = json_encode([
+        'systemInstruction' => [
+            'parts' => [['text' => $systemPrompt]],
+        ],
+        'contents' => [
+            ['role' => 'user', 'parts' => [['text' => $userJson]]],
+        ],
+        'generationConfig' => [
+            'temperature' => 0.15,
+            'responseMimeType' => 'application/json',
+        ],
+    ], JSON_UNESCAPED_UNICODE);
+
+    $tryModel = function (string $modelName) use ($apiKey, $payload, &$httpCode, &$rawResp): ?array {
+        $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($modelName) . ':generateContent';
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json',
+                'x-goog-api-key: ' . $apiKey,
+            ],
+            CURLOPT_POSTFIELDS => $payload,
+            CURLOPT_TIMEOUT => 20,
+            CURLOPT_CONNECTTIMEOUT => 6,
+        ]);
+        $rawResp = curl_exec($ch);
+        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if (!is_string($rawResp) || $httpCode !== 200) {
+            return null;
+        }
+        $data = json_decode($rawResp, true);
+        $text = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
+        if (!is_string($text) || trim($text) === '') {
+            return null;
+        }
+        $clean = preg_replace('/^```(?:json)?\s*|\s*```$/m', '', trim($text));
+        $parsed = json_decode((string)$clean, true);
+        return is_array($parsed) ? $parsed : null;
+    };
+
+    $httpCode = 0;
+    $rawResp = '';
+    foreach ($candidates as $m) {
+        if ($m === '') continue;
+        $res = $tryModel($m);
+        if ($res !== null) {
+            return $res;
+        }
+        if ($httpCode === 400 || $httpCode === 401 || $httpCode === 403 || $httpCode === 429) {
+            break;
+        }
+    }
+
+    // Se o modelo retornou 404 na conta AI Studio, descobre dinamicamente um modelo flash compatível
+    if ($httpCode === 404) {
+        $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models');
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => ['x-goog-api-key: ' . $apiKey],
+            CURLOPT_TIMEOUT => 8,
+        ]);
+        $listRaw = curl_exec($ch);
+        $listCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if (is_string($listRaw) && $listCode === 200) {
+            $listData = json_decode($listRaw, true);
+            $picked = '';
+            foreach (($listData['models'] ?? []) as $mod) {
+                $name = preg_replace('#^models/#', '', (string)($mod['name'] ?? ''));
+                $methods = $mod['supportedGenerationMethods'] ?? [];
+                if (in_array('generateContent', $methods, true) && stripos($name, 'gemini') !== false && stripos($name, 'tts') === false && stripos($name, 'image') === false && stripos($name, 'embedding') === false) {
+                    $picked = $name;
+                    if (stripos($name, 'flash') !== false || stripos($name, 'hydrogen') !== false) {
+                        break;
+                    }
+                }
+            }
+            if ($picked !== '') {
+                $res = $tryModel($picked);
+                if ($res !== null) {
+                    set_setting($pdo, 'gemini_discovered_model', $picked);
+                    return $res;
+                }
+            }
+        }
+    }
+
+    $errData = is_string($rawResp) ? json_decode($rawResp, true) : null;
+    $errorOut = $errData['error']['message'] ?? ('Falha na chamada Gemini (HTTP ' . $httpCode . ')');
+    return null;
+}
+
+function translate_texts_batch(PDO $pdo, array $texts, string $targetLang, ?string &$errOut = null): array {
+    $lang = normalize_lang($targetLang);
+    if ($lang === 'pt' || empty($texts)) {
+        return [];
+    }
+
+    $unique = [];
+    foreach ($texts as $t) {
+        if (is_string($t) && trim($t) !== '') {
+            $h = hash('sha256', $t);
+            $unique[$h] = $t;
+        }
+    }
+    if (empty($unique)) {
+        return [];
+    }
+
+    $hashes = array_keys($unique);
+    $placeholders = implode(',', array_fill(0, count($hashes), '?'));
+    $stmt = $pdo->prepare("SELECT source_hash, translated_text FROM translations_cache WHERE target_lang = ? AND source_hash IN ($placeholders)");
+    $stmt->execute(array_merge([$lang], $hashes));
+
+    $mapByText = [];
+    $cachedHashes = [];
+    foreach ($stmt->fetchAll() as $row) {
+        $sh = $row['source_hash'];
+        if (isset($unique[$sh])) {
+            $mapByText[$unique[$sh]] = $row['translated_text'];
+            $cachedHashes[$sh] = true;
+        }
+    }
+
+    $missing = [];
+    $idxToHash = [];
+    $idx = 0;
+    foreach ($unique as $h => $origText) {
+        if (!isset($cachedHashes[$h])) {
+            $key = (string)$idx;
+            $missing[$key] = $origText;
+            $idxToHash[$key] = $h;
+            $idx++;
+        }
+    }
+
+    if (empty($missing)) {
+        return $mapByText;
+    }
+
+    $apiKey = get_gemini_api_key($pdo);
+    if ($apiKey === '') {
+        $errOut = 'Chave da API Gemini ainda não configurada no painel /admin.';
+        return $mapByText;
+    }
+
+    $langNames = [
+        'en' => 'English',
+        'es' => 'Spanish',
+        'fr' => 'French',
+        'de' => 'German',
+        'it' => 'Italian',
+    ];
+    $langName = $langNames[$lang] ?? $lang;
+    $preferredModel = get_setting($pdo, 'gemini_model', 'gemini-3.5-flash-lite');
+
+    $sysPrompt = "You are a specialized medical and patient-community translator for MCS Zebras (Multiple Chemical Sensitivity / SQM and rare diseases). "
+        . "Translate every string value in the input JSON object into natural, empathetic {$langName} ({$lang}). "
+        . "Use accurate medical terminology (e.g., Multiple Chemical Sensitivity / MCS, Mast Cell Activation Syndrome / MCAS, central sensitization, brain fog, energy pacing, Ehlers-Danlos, dysautonomia). "
+        . "Never alter or translate the brand name 'MCS Zebras'. Keep line breaks intact. "
+        . "Return ONLY a valid JSON object preserving the exact same string keys.";
+
+    $translatedObj = call_gemini_generate_json(
+        $pdo,
+        $apiKey,
+        $preferredModel,
+        $sysPrompt,
+        (string)json_encode($missing, JSON_UNESCAPED_UNICODE),
+        $errOut
+    );
+
+    if (is_array($translatedObj)) {
+        $ins = $pdo->prepare("INSERT OR REPLACE INTO translations_cache (source_hash, target_lang, translated_text, created_at) VALUES (?, ?, ?, ?)");
+        $ts = now_iso();
+        foreach ($idxToHash as $k => $h) {
+            if (isset($translatedObj[$k]) && is_string($translatedObj[$k]) && trim($translatedObj[$k]) !== '') {
+                $tr = trim($translatedObj[$k]);
+                $orig = $unique[$h];
+                $mapByText[$orig] = $tr;
+                $ins->execute([$h, $lang, $tr, $ts]);
+            }
+        }
+    }
+
+    return $mapByText;
+}
+
 $pdo = get_db();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $route = trim((string)($_GET['route'] ?? ''), '/');
@@ -311,10 +558,14 @@ if ($route === '') {
 // --- Public Endpoints ---
 
 if ($route === 'syndromes' && $method === 'GET') {
+    $lang = normalize_lang((string)($_GET['lang'] ?? 'pt'));
     $rows = $pdo->query("SELECT * FROM syndromes ORDER BY featured DESC, id ASC")->fetchAll();
     $out = [];
+    $builtinSlugs = ['sqm', 'sam-mastocitos', 'fibromialgia-sensibilidade', 'outras-raras'];
+    $toTranslate = [];
+
     foreach ($rows as $r) {
-        $out[] = [
+        $item = [
             'id' => (int)$r['id'],
             'slug' => $r['slug'],
             'acronym' => $r['acronym'],
@@ -326,11 +577,36 @@ if ($route === 'syndromes' && $method === 'GET') {
             'daily_tips' => json_decode($r['daily_tips'], true) ?: [],
             'featured' => (bool)$r['featured'],
         ];
+        if ($lang !== 'pt' && (!in_array($item['slug'], $builtinSlugs, true) || !in_array($lang, ['en', 'es'], true))) {
+            $toTranslate[] = $item['name'];
+            $toTranslate[] = $item['short_desc'];
+            $toTranslate[] = $item['what_is'];
+            foreach ($item['symptoms'] as $s) $toTranslate[] = $s;
+            foreach ($item['triggers'] as $t) $toTranslate[] = $t;
+            foreach ($item['daily_tips'] as $d) $toTranslate[] = $d;
+        }
+        $out[] = $item;
     }
+
+    if (!empty($toTranslate)) {
+        $trMap = translate_texts_batch($pdo, $toTranslate, $lang);
+        foreach ($out as &$item) {
+            if (!in_array($item['slug'], $builtinSlugs, true) || !in_array($lang, ['en', 'es'], true)) {
+                $item['name'] = $trMap[$item['name']] ?? $item['name'];
+                $item['short_desc'] = $trMap[$item['short_desc']] ?? $item['short_desc'];
+                $item['what_is'] = $trMap[$item['what_is']] ?? $item['what_is'];
+                $item['symptoms'] = array_map(function ($x) use ($trMap) { return $trMap[$x] ?? $x; }, $item['symptoms']);
+                $item['triggers'] = array_map(function ($x) use ($trMap) { return $trMap[$x] ?? $x; }, $item['triggers']);
+                $item['daily_tips'] = array_map(function ($x) use ($trMap) { return $trMap[$x] ?? $x; }, $item['daily_tips']);
+            }
+        }
+    }
+
     json_out($out);
 }
 
 if ($route === 'posts' && $method === 'GET') {
+    $lang = normalize_lang((string)($_GET['lang'] ?? 'pt'));
     $syndrome = trim((string)($_GET['syndrome'] ?? ''));
     $category = trim((string)($_GET['category'] ?? ''));
     $q = trim((string)($_GET['q'] ?? ''));
@@ -366,11 +642,30 @@ if ($route === 'posts' && $method === 'GET') {
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
     $rows = $stmt->fetchAll();
+
+    $toTranslate = [];
     foreach ($rows as &$r) {
         $r['id'] = (int)$r['id'];
         $r['hugs_count'] = (int)$r['hugs_count'];
         $r['comments_count'] = (int)$r['comments_count'];
+        $r['is_translated'] = false;
+        if ($lang !== 'pt') {
+            $toTranslate[] = $r['title'];
+            $toTranslate[] = $r['content'];
+        }
     }
+
+    if ($lang !== 'pt' && !empty($toTranslate)) {
+        $trMap = translate_texts_batch($pdo, $toTranslate, $lang);
+        foreach ($rows as &$r) {
+            if (isset($trMap[$r['title']]) || isset($trMap[$r['content']])) {
+                $r['title'] = $trMap[$r['title']] ?? $r['title'];
+                $r['content'] = $trMap[$r['content']] ?? $r['content'];
+                $r['is_translated'] = true;
+            }
+        }
+    }
+
     json_out($rows);
 }
 
@@ -411,6 +706,7 @@ if ($route === 'posts' && $method === 'POST') {
 }
 
 if (preg_match('#^posts/(\d+)$#', $route, $m) && $method === 'GET') {
+    $lang = normalize_lang((string)($_GET['lang'] ?? 'pt'));
     $postId = (int)$m[1];
     $stmt = $pdo->prepare("
         SELECT
@@ -428,6 +724,7 @@ if (preg_match('#^posts/(\d+)$#', $route, $m) && $method === 'GET') {
     }
     $post['id'] = (int)$post['id'];
     $post['hugs_count'] = (int)$post['hugs_count'];
+    $post['is_translated'] = false;
 
     $cstmt = $pdo->prepare("
         SELECT id, post_id, author_name, content, created_at
@@ -437,10 +734,36 @@ if (preg_match('#^posts/(\d+)$#', $route, $m) && $method === 'GET') {
     ");
     $cstmt->execute([$postId]);
     $comments = $cstmt->fetchAll();
+
+    $toTranslate = [];
+    if ($lang !== 'pt') {
+        $toTranslate[] = $post['title'];
+        $toTranslate[] = $post['content'];
+    }
     foreach ($comments as &$c) {
         $c['id'] = (int)$c['id'];
         $c['post_id'] = (int)$c['post_id'];
+        $c['is_translated'] = false;
+        if ($lang !== 'pt') {
+            $toTranslate[] = $c['content'];
+        }
     }
+
+    if ($lang !== 'pt' && !empty($toTranslate)) {
+        $trMap = translate_texts_batch($pdo, $toTranslate, $lang);
+        if (isset($trMap[$post['title']]) || isset($trMap[$post['content']])) {
+            $post['title'] = $trMap[$post['title']] ?? $post['title'];
+            $post['content'] = $trMap[$post['content']] ?? $post['content'];
+            $post['is_translated'] = true;
+        }
+        foreach ($comments as &$c) {
+            if (isset($trMap[$c['content']])) {
+                $c['content'] = $trMap[$c['content']];
+                $c['is_translated'] = true;
+            }
+        }
+    }
+
     $post['comments'] = $comments;
     json_out($post);
 }
@@ -516,6 +839,8 @@ if ($route === 'admin/logout' && $method === 'POST') {
 if ($route === 'admin/overview' && $method === 'GET') {
     require_admin($pdo);
     $mode = (string)($pdo->query("SELECT value FROM settings WHERE key = 'comment_moderation'")->fetchColumn() ?: 'require_approval');
+    $gKey = get_gemini_api_key($pdo);
+    $gModel = get_setting($pdo, 'gemini_model', 'gemini-3.5-flash-lite');
     json_out([
         'pending_posts' => (int)$pdo->query("SELECT COUNT(*) FROM posts WHERE status = 'pending'")->fetchColumn(),
         'approved_posts' => (int)$pdo->query("SELECT COUNT(*) FROM posts WHERE status = 'approved'")->fetchColumn(),
@@ -523,6 +848,56 @@ if ($route === 'admin/overview' && $method === 'GET') {
         'approved_comments' => (int)$pdo->query("SELECT COUNT(*) FROM comments WHERE status = 'approved'")->fetchColumn(),
         'syndromes_count' => (int)$pdo->query("SELECT COUNT(*) FROM syndromes")->fetchColumn(),
         'comment_moderation' => $mode,
+        'has_gemini_key' => $gKey !== '',
+        'gemini_key_masked' => mask_api_key($gKey),
+        'gemini_model' => $gModel,
+        'cached_translations' => (int)$pdo->query("SELECT COUNT(*) FROM translations_cache")->fetchColumn(),
+    ]);
+}
+
+if ($route === 'admin/gemini' && $method === 'POST') {
+    require_admin($pdo);
+    $body = read_json_body();
+    if (!empty($body['clear'])) {
+        set_setting($pdo, 'gemini_api_key', '');
+        json_out(['ok' => true, 'has_gemini_key' => false, 'gemini_key_masked' => '']);
+    }
+
+    $allowedModels = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
+    $model = (string)($body['gemini_model'] ?? 'gemini-3.5-flash-lite');
+    if (!in_array($model, $allowedModels, true)) {
+        $model = 'gemini-3.5-flash-lite';
+    }
+    set_setting($pdo, 'gemini_model', $model);
+    set_setting($pdo, 'gemini_discovered_model', '');
+
+    $newKey = trim((string)($body['api_key'] ?? ''));
+    if ($newKey !== '') {
+        set_setting($pdo, 'gemini_api_key', $newKey);
+    }
+
+    $activeKey = get_gemini_api_key($pdo);
+    if ($activeKey === '') {
+        json_out(['error' => 'Informe uma chave da API Gemini válida.'], 400);
+    }
+
+    $testSample = null;
+    if (!empty($body['test'])) {
+        $err = null;
+        $sampleText = 'Sensibilidade Química Múltipla e névoa mental após exposição a perfumes.';
+        $tr = translate_texts_batch($pdo, [$sampleText], 'en', $err);
+        if (!isset($tr[$sampleText])) {
+            json_out(['error' => 'Chave salva, mas o teste falhou: ' . ($err ?: 'sem resposta da API.')], 400);
+        }
+        $testSample = $tr[$sampleText];
+    }
+
+    json_out([
+        'ok' => true,
+        'has_gemini_key' => true,
+        'gemini_key_masked' => mask_api_key($activeKey),
+        'gemini_model' => $model,
+        'test_translation' => $testSample,
     ]);
 }
 

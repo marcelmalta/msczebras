@@ -1,3 +1,4 @@
+import hashlib
 import hmac
 import json
 import os
@@ -34,17 +35,142 @@ def slugify(text: str) -> str:
     return slug or f"sindrome-{secrets.token_hex(3)}"
 
 
+SUPPORTED_LANGS = {"pt", "en", "es", "fr", "de", "it"}
+LANG_NAMES = {
+    "en": "English",
+    "es": "Spanish",
+    "fr": "French",
+    "de": "German",
+    "it": "Italian",
+}
+
+
+def normalize_lang(lang: str) -> str:
+    val = (lang or "pt").strip().lower()
+    return val if val in SUPPORTED_LANGS else "pt"
+
+
+def mask_api_key(key: str) -> str:
+    if not key:
+        return ""
+    if len(key) <= 10:
+        return "•" * len(key)
+    return f"{key[:6]}••••{key[-4:]}"
+
+
+def get_gemini_config(conn) -> tuple[str, str]:
+    key_row = conn.execute(
+        "SELECT value FROM settings WHERE key = 'gemini_api_key'"
+    ).fetchone()
+    model_row = conn.execute(
+        "SELECT value FROM settings WHERE key = 'gemini_model'"
+    ).fetchone()
+    db_key = (key_row["value"].strip() if key_row and key_row["value"] else "")
+    api_key = db_key or os.environ.get("GEMINI_API_KEY", "").strip()
+    model = (
+        model_row["value"].strip()
+        if model_row and model_row["value"]
+        else "gemini-3.5-flash-lite"
+    )
+    return api_key, model
+
+
+def translate_texts_batch(texts: list[str], target_lang: str) -> tuple[dict[str, str], str | None]:
+    lang = normalize_lang(target_lang)
+    if lang == "pt" or not texts:
+        return {}, None
+
+    unique: dict[str, str] = {}
+    for t in texts:
+        if isinstance(t, str) and t.strip():
+            unique[hashlib.sha256(t.encode("utf-8")).hexdigest()] = t
+    if not unique:
+        return {}, None
+
+    hashes = list(unique.keys())
+    placeholders = ",".join("?" for _ in hashes)
+    map_by_text: dict[str, str] = {}
+    cached_hashes: set[str] = set()
+
+    with get_connection() as conn:
+        rows = conn.execute(
+            f"SELECT source_hash, translated_text FROM translations_cache WHERE target_lang = ? AND source_hash IN ({placeholders})",
+            [lang, *hashes],
+        ).fetchall()
+        for r in rows:
+            sh = r["source_hash"]
+            if sh in unique:
+                map_by_text[unique[sh]] = r["translated_text"]
+                cached_hashes.add(sh)
+
+        api_key, preferred_model = get_gemini_config(conn)
+
+    missing = {
+        str(i): unique[h]
+        for i, h in enumerate(h for h in hashes if h not in cached_hashes)
+    }
+    idx_to_hash = {
+        str(i): h
+        for i, h in enumerate(h for h in hashes if h not in cached_hashes)
+    }
+    if not missing:
+        return map_by_text, None
+
+    if not api_key:
+        return map_by_text, "Chave da API Gemini ainda não configurada no painel /admin."
+
+    lang_name = LANG_NAMES.get(lang, lang)
+    sys_prompt = (
+        "You are a specialized medical and patient-community translator for MCS Zebras "
+        "(Multiple Chemical Sensitivity / SQM and rare diseases). "
+        f"Translate every string value in the input JSON object into natural, empathetic {lang_name} ({lang}). "
+        "Use accurate medical terminology (Multiple Chemical Sensitivity / MCS, Mast Cell Activation Syndrome / MCAS, "
+        "central sensitization, brain fog, energy pacing, Ehlers-Danlos, dysautonomia). "
+        "Never alter or translate the brand name 'MCS Zebras'. Keep line breaks intact. "
+        "Return ONLY a valid JSON object preserving the exact same string keys."
+    )
+
+    try:
+        from google import genai
+        from google.genai import types
+
+        client = genai.Client(api_key=api_key)
+        resp = client.models.generate_content(
+            model=preferred_model,
+            contents=json.dumps(missing, ensure_ascii=False),
+            config=types.GenerateContentConfig(
+                system_instruction=sys_prompt,
+                temperature=0.15,
+                response_mime_type="application/json",
+            ),
+        )
+        parsed = json.loads((resp.text or "{}").strip())
+        if isinstance(parsed, dict):
+            ts = now_iso()
+            with get_connection() as conn:
+                for k, h in idx_to_hash.items():
+                    tr = str(parsed.get(k, "")).strip()
+                    if tr:
+                        map_by_text[unique[h]] = tr
+                        conn.execute(
+                            "INSERT OR REPLACE INTO translations_cache (source_hash, target_lang, translated_text, created_at) VALUES (?, ?, ?, ?)",
+                            (h, lang, tr, ts),
+                        )
+            return map_by_text, None
+        return map_by_text, "Resposta inválida da API Gemini."
+    except Exception as exc:
+        return map_by_text, str(exc)
+
+
 def require_admin(request: web.Request) -> None:
-    auth = request.headers.get("Authorization", "")
-    if not auth.startswith("Bearer "):
+    token = request.headers.get("X-Admin-Token", "").strip()
+    if not token:
+        auth = request.headers.get("Authorization", "")
+        if auth.startswith("Bearer "):
+            token = auth.removeprefix("Bearer ").strip()
+    if not token or token not in ACTIVE_TOKENS:
         raise web.HTTPUnauthorized(
             text=json.dumps({"error": "Acesso restrito ao administrador."}),
-            content_type="application/json",
-        )
-    token = auth.removeprefix("Bearer ").strip()
-    if token not in ACTIVE_TOKENS:
-        raise web.HTTPUnauthorized(
-            text=json.dumps({"error": "Sessão expirada. Faça login novamente."}),
             content_type="application/json",
         )
 
@@ -73,14 +199,36 @@ async def handle_admin_page(request: web.Request) -> web.FileResponse:
 
 
 async def api_list_syndromes(request: web.Request) -> web.Response:
+    lang = normalize_lang(request.query.get("lang", "pt"))
     with get_connection() as conn:
         rows = conn.execute(
             "SELECT * FROM syndromes ORDER BY featured DESC, id ASC"
         ).fetchall()
-    return web.json_response([serialize_syndrome(r) for r in rows])
+    items = [serialize_syndrome(r) for r in rows]
+    builtin = {"sqm", "sam-mastocitos", "fibromialgia-sensibilidade", "outras-raras"}
+    to_translate: list[str] = []
+    if lang != "pt":
+        for item in items:
+            if item["slug"] not in builtin or lang not in {"en", "es"}:
+                to_translate.extend([item["name"], item["short_desc"], item["what_is"]])
+                to_translate.extend(item["symptoms"])
+                to_translate.extend(item["triggers"])
+                to_translate.extend(item["daily_tips"])
+    if to_translate:
+        tr_map, _ = translate_texts_batch(to_translate, lang)
+        for item in items:
+            if item["slug"] not in builtin or lang not in {"en", "es"}:
+                item["name"] = tr_map.get(item["name"], item["name"])
+                item["short_desc"] = tr_map.get(item["short_desc"], item["short_desc"])
+                item["what_is"] = tr_map.get(item["what_is"], item["what_is"])
+                item["symptoms"] = [tr_map.get(x, x) for x in item["symptoms"]]
+                item["triggers"] = [tr_map.get(x, x) for x in item["triggers"]]
+                item["daily_tips"] = [tr_map.get(x, x) for x in item["daily_tips"]]
+    return web.json_response(items)
 
 
 async def api_list_posts(request: web.Request) -> web.Response:
+    lang = normalize_lang(request.query.get("lang", "pt"))
     syndrome = request.query.get("syndrome", "").strip()
     category = request.query.get("category", "").strip()
     search_q = request.query.get("q", "").strip()
@@ -116,10 +264,26 @@ async def api_list_posts(request: web.Request) -> web.Response:
     with get_connection() as conn:
         rows = conn.execute(sql, params).fetchall()
 
-    return web.json_response([dict(r) for r in rows])
+    items = [dict(r) for r in rows]
+    for it in items:
+        it["is_translated"] = False
+
+    if lang != "pt" and items:
+        to_translate = []
+        for it in items:
+            to_translate.extend([it["title"], it["content"]])
+        tr_map, _ = translate_texts_batch(to_translate, lang)
+        for it in items:
+            if it["title"] in tr_map or it["content"] in tr_map:
+                it["title"] = tr_map.get(it["title"], it["title"])
+                it["content"] = tr_map.get(it["content"], it["content"])
+                it["is_translated"] = True
+
+    return web.json_response(items)
 
 
 async def api_get_post(request: web.Request) -> web.Response:
+    lang = normalize_lang(request.query.get("lang", "pt"))
     post_id = int(request.match_info["id"])
     with get_connection() as conn:
         post = conn.execute(
@@ -150,7 +314,28 @@ async def api_get_post(request: web.Request) -> web.Response:
         ).fetchall()
 
     result = dict(post)
-    result["comments"] = [dict(c) for c in comments]
+    result["is_translated"] = False
+    comment_list = []
+    for c in comments:
+        cd = dict(c)
+        cd["is_translated"] = False
+        comment_list.append(cd)
+
+    if lang != "pt":
+        to_translate = [result["title"], result["content"]] + [
+            c["content"] for c in comment_list
+        ]
+        tr_map, _ = translate_texts_batch(to_translate, lang)
+        if result["title"] in tr_map or result["content"] in tr_map:
+            result["title"] = tr_map.get(result["title"], result["title"])
+            result["content"] = tr_map.get(result["content"], result["content"])
+            result["is_translated"] = True
+        for c in comment_list:
+            if c["content"] in tr_map:
+                c["content"] = tr_map[c["content"]]
+                c["is_translated"] = True
+
+    result["comments"] = comment_list
     return web.json_response(result)
 
 
@@ -330,9 +515,11 @@ async def api_admin_overview(request: web.Request) -> web.Response:
             "SELECT COUNT(*) FROM comments WHERE status = 'approved'"
         ).fetchone()[0]
         syndromes_count = conn.execute("SELECT COUNT(*) FROM syndromes").fetchone()[0]
+        cached_count = conn.execute("SELECT COUNT(*) FROM translations_cache").fetchone()[0]
         mode_row = conn.execute(
             "SELECT value FROM settings WHERE key = 'comment_moderation'"
         ).fetchone()
+        g_key, g_model = get_gemini_config(conn)
 
     return web.json_response(
         {
@@ -342,6 +529,69 @@ async def api_admin_overview(request: web.Request) -> web.Response:
             "approved_comments": approved_comments,
             "syndromes_count": syndromes_count,
             "comment_moderation": mode_row["value"] if mode_row else "require_approval",
+            "has_gemini_key": bool(g_key),
+            "gemini_key_masked": mask_api_key(g_key),
+            "gemini_model": g_model,
+            "cached_translations": cached_count,
+        }
+    )
+
+
+async def api_admin_gemini(request: web.Request) -> web.Response:
+    require_admin(request)
+    body = await request.json()
+    if body.get("clear"):
+        with get_connection() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO settings (key, value) VALUES ('gemini_api_key', '')"
+            )
+        return web.json_response(
+            {"ok": True, "has_gemini_key": False, "gemini_key_masked": ""}
+        )
+
+    model = str(body.get("gemini_model", "gemini-3.5-flash-lite")).strip()
+    if model not in {"gemini-3.5-flash-lite", "gemini-4-hydrogen"}:
+        model = "gemini-3.5-flash-lite"
+
+    new_key = str(body.get("api_key", "")).strip()
+    with get_connection() as conn:
+        conn.execute(
+            "INSERT OR REPLACE INTO settings (key, value) VALUES ('gemini_model', ?)",
+            (model,),
+        )
+        if new_key:
+            conn.execute(
+                "INSERT OR REPLACE INTO settings (key, value) VALUES ('gemini_api_key', ?)",
+                (new_key,),
+            )
+        active_key, _ = get_gemini_config(conn)
+
+    if not active_key:
+        raise web.HTTPBadRequest(
+            text=json.dumps({"error": "Informe uma chave da API Gemini válida."}),
+            content_type="application/json",
+        )
+
+    test_sample = None
+    if body.get("test"):
+        sample_text = "Sensibilidade Química Múltipla e névoa mental após exposição a perfumes."
+        tr_map, err = translate_texts_batch([sample_text], "en")
+        if sample_text not in tr_map:
+            raise web.HTTPBadRequest(
+                text=json.dumps(
+                    {"error": f"Chave salva, mas o teste falhou: {err or 'sem resposta'}"}
+                ),
+                content_type="application/json",
+            )
+        test_sample = tr_map[sample_text]
+
+    return web.json_response(
+        {
+            "ok": True,
+            "has_gemini_key": True,
+            "gemini_key_masked": mask_api_key(active_key),
+            "gemini_model": model,
+            "test_translation": test_sample,
         }
     )
 
@@ -522,6 +772,7 @@ def create_app() -> web.Application:
     app.router.add_get("/api/admin/comments", api_admin_list_comments)
     app.router.add_patch("/api/admin/comments/{id:\\d+}", api_admin_moderate_comment)
     app.router.add_post("/api/admin/settings", api_admin_update_settings)
+    app.router.add_post("/api/admin/gemini", api_admin_gemini)
     app.router.add_post("/api/admin/syndromes", api_admin_create_syndrome)
 
     app.router.add_static("/static", STATIC_DIR)

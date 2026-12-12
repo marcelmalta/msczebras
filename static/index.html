@@ -18,7 +18,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="brand">
-        <div class="brand-mark notranslate" translate="no" aria-hidden="true">
+        <div class="brand-mark" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M7 9.5L22.5 25" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
             <path d="M13 6.5L25.5 19" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
@@ -27,22 +27,22 @@
           </svg>
         </div>
         <div class="brand-text">
-          <strong class="notranslate" translate="no">MCS Zebras</strong>
-          <span>SQM (Multiple Chemical Sensitivity) & Síndromes Raras</span>
+          <strong>MCS Zebras</strong>
+          <span data-i18n="brand_sub">SQM (Multiple Chemical Sensitivity) & Síndromes Raras</span>
         </div>
       </a>
 
       <nav class="nav-links">
-        <a href="#conheca" class="nav-link">Conhecer a SQM</a>
-        <a href="#comunidade" class="nav-link">Roda de Conversa</a>
+        <a href="#conheca" class="nav-link" data-i18n="nav_guide">Conhecer a SQM</a>
+        <a href="#comunidade" class="nav-link" data-i18n="nav_forum">Roda de Conversa</a>
 
-        <div class="lang-switcher" title="Traduzir página (Google Tradutor)">
+        <div class="lang-switcher" title="Idioma / Language">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10"></circle>
             <line x1="2" y1="12" x2="22" y2="12"></line>
             <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
           </svg>
-          <select id="lang-select" class="lang-select notranslate" translate="no" aria-label="Selecionar idioma">
+          <select id="lang-select" class="lang-select" aria-label="Selecionar idioma">
             <option value="pt">Português</option>
             <option value="en">English</option>
             <option value="es">Español</option>
@@ -74,10 +74,9 @@
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
-          Enviar Relato
+          <span data-i18n="nav_send">Enviar Relato</span>
         </a>
       </nav>
-      <div id="google_translate_element" class="sr-translate-host" aria-hidden="true"></div>
     </div>
   </header>
 
@@ -86,25 +85,25 @@
       <div class="hero-top">
         <span class="pill">
           <span class="pill-dot" aria-hidden="true"></span>
-          Cada listra é única — você não está só
+          <span data-i18n="hero_pill">Cada listra é única — você não está só</span>
         </span>
-        <h1>
-          <span class="notranslate" translate="no">MCS Zebras</span>: um ponto de encontro <span class="text-highlight">acolhedor</span> para pessoas raras
+        <h1 data-i18n-html="hero_title_html">
+          <span>MCS Zebras</span>: um ponto de encontro <span class="text-highlight">acolhedor</span> para pessoas raras
         </h1>
-        <p class="hero-lead">
+        <p class="hero-lead" data-i18n-html="hero_lead_html">
           Na medicina, as <strong>zebras</strong> simbolizam as condições raras e muitas vezes invisíveis.
-          Criamos o <strong class="notranslate" translate="no">MCS Zebras</strong> a partir da <strong>SQM / MCS (Sensibilidade Química Múltipla)</strong>
+          Criamos o <strong>MCS Zebras</strong> a partir da <strong>SQM / MCS (Sensibilidade Química Múltipla)</strong>
           para reunir pessoas do Brasil e do mundo que convivem com síndromes raras — com informação clara e um mural aberto para trocar vivências do dia a dia, sem precisar criar conta.
         </p>
         <div class="hero-actions">
           <a href="#comunidade" class="btn btn-primary">
-            Ver relatos da comunidade
+            <span data-i18n="hero_cta_primary">Ver relatos da comunidade</span>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="5" y1="12" x2="19" y2="12"></line>
               <polyline points="12 5 19 12 12 19"></polyline>
             </svg>
           </a>
-          <a href="#conheca" class="btn btn-secondary">
+          <a href="#conheca" class="btn btn-secondary" data-i18n="hero_cta_secondary">
             Entender o que é a SQM
           </a>
         </div>
@@ -118,8 +117,8 @@
               <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
             </svg>
           </div>
-          <h3>Sem burocracia de cadastro</h3>
-          <p>Participe livremente usando seu nome, apelido ou como anônimo(a), respeitando sua privacidade e energia.</p>
+          <h3 data-i18n="bento_1_title">Sem burocracia de cadastro</h3>
+          <p data-i18n="bento_1_desc">Participe livremente usando seu nome, apelido ou como anônimo(a), respeitando sua privacidade e energia.</p>
         </div>
 
         <div class="bento-card">
@@ -129,8 +128,8 @@
               <polyline points="9 12 11 14 15 10"></polyline>
             </svg>
           </div>
-          <h3>Ambiente seguro e moderado</h3>
-          <p>Todas as postagens e comentários contam com revisão da moderação para manter o espaço livre de julgamentos.</p>
+          <h3 data-i18n="bento_2_title">Ambiente seguro e moderado</h3>
+          <p data-i18n="bento_2_desc">Todas as postagens e comentários contam com revisão da moderação para manter o espaço livre de julgamentos.</p>
         </div>
 
         <div class="bento-card">
@@ -139,8 +138,8 @@
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
             </svg>
           </div>
-          <h3>Comunidade global de síndromes raras</h3>
-          <p>Começamos pela SQM / MCS e acolhemos toda a comunidade de condições raras com tradução automática integrada.</p>
+          <h3 data-i18n="bento_3_title">Comunidade global de síndromes raras</h3>
+          <p data-i18n="bento_3_desc">Começamos pela SQM / MCS e acolhemos toda a comunidade de condições raras com tradução médica via IA.</p>
         </div>
       </div>
     </div>
@@ -150,8 +149,8 @@
     <div class="container">
       <div class="section-header">
         <div>
-          <h2>Conheça a SQM e outras condições raras</h2>
-          <p>Informação em linguagem simples para quem está descobrindo os sintomas ou quer explicar a síndrome para familiares.</p>
+          <h2 data-i18n="guide_title">Conheça a SQM e outras condições raras</h2>
+          <p data-i18n="guide_sub">Informação em linguagem simples para quem está descobrindo os sintomas ou quer explicar a síndrome para familiares.</p>
         </div>
       </div>
 
@@ -168,8 +167,8 @@
     <div class="container">
       <div class="section-header">
         <div>
-          <h2>Roda de Conversa e Relatos</h2>
-          <p>Leia histórias reais do cotidiano, envie um gesto de acolhimento e deixe seu comentário.</p>
+          <h2 data-i18n="forum_title">Roda de Conversa e Relatos</h2>
+          <p data-i18n="forum_sub">Leia histórias reais do cotidiano, envie um gesto de acolhimento e deixe seu comentário.</p>
         </div>
       </div>
 
@@ -180,13 +179,13 @@
               <option value="all">Todas as síndromes</option>
             </select>
             <select id="filter-category" class="select" aria-label="Filtrar por tema">
-              <option value="all">Todos os temas</option>
+              <option value="all" data-cat-all="1">Todos os temas</option>
               <option value="Meu dia a dia">Meu dia a dia</option>
               <option value="Descoberta e sintomas">Descoberta e sintomas</option>
               <option value="Dicas e adaptações">Dicas e adaptações</option>
               <option value="Desabafo e acolhimento">Desabafo e acolhimento</option>
             </select>
-            <input id="filter-search" type="search" class="input" placeholder="Buscar relatos ou palavras..." />
+            <input id="filter-search" type="search" class="input" data-i18n-placeholder="search_placeholder" placeholder="Buscar relatos ou palavras..." />
           </div>
 
           <div id="posts-list" class="posts-list">
@@ -205,10 +204,10 @@
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
-            Sem cadastro • Espaço moderado
+            <span data-i18n="compose_badge">Sem cadastro • Espaço moderado</span>
           </span>
-          <h3>Compartilhar vivência</h3>
-          <p class="compose-note">
+          <h3 data-i18n="compose_title">Compartilhar vivência</h3>
+          <p class="compose-note" data-i18n="compose_note">
             Não é preciso criar perfil. Seu relato é revisado pela moderação antes de aparecer no mural para garantir um ambiente respeitoso.
           </p>
 
@@ -216,17 +215,17 @@
 
           <form id="post-form">
             <div class="form-group">
-              <label for="post-author">Seu nome ou apelido (opcional)</label>
-              <input id="post-author" class="input" type="text" maxlength="60" placeholder="Deixe em branco para Anônimo(a)" />
+              <label for="post-author" data-i18n="label_author">Seu nome ou apelido (opcional)</label>
+              <input id="post-author" class="input" type="text" maxlength="60" data-i18n-placeholder="placeholder_author" placeholder="Deixe em branco para Anônimo(a)" />
             </div>
 
             <div class="form-group">
-              <label for="post-syndrome">Síndrome / Condição</label>
+              <label for="post-syndrome" data-i18n="label_syndrome">Síndrome / Condição</label>
               <select id="post-syndrome" class="select" required></select>
             </div>
 
             <div class="form-group">
-              <label for="post-category">Tema da conversa</label>
+              <label for="post-category" data-i18n="label_category">Tema da conversa</label>
               <select id="post-category" class="select" required>
                 <option value="Meu dia a dia">Meu dia a dia</option>
                 <option value="Descoberta e sintomas">Descoberta e sintomas</option>
@@ -236,16 +235,16 @@
             </div>
 
             <div class="form-group">
-              <label for="post-title">Título do relato</label>
-              <input id="post-title" class="input" type="text" maxlength="140" required placeholder="Ex.: Como adaptei minha casa contra cheiros fortes" />
+              <label for="post-title" data-i18n="label_title">Título do relato</label>
+              <input id="post-title" class="input" type="text" maxlength="140" required data-i18n-placeholder="placeholder_title" placeholder="Ex.: Como adaptei minha casa contra cheiros fortes" />
             </div>
 
             <div class="form-group">
-              <label for="post-content">Sua mensagem</label>
-              <textarea id="post-content" class="textarea" rows="5" maxlength="4000" required placeholder="Conte um pouco do seu dia a dia, dúvida ou dica..."></textarea>
+              <label for="post-content" data-i18n="label_content">Sua mensagem</label>
+              <textarea id="post-content" class="textarea" rows="5" maxlength="4000" required data-i18n-placeholder="placeholder_content" placeholder="Conte um pouco do seu dia a dia, dúvida ou dica..."></textarea>
             </div>
 
-            <button type="submit" class="btn btn-primary" style="width: 100%;">
+            <button type="submit" class="btn btn-primary" style="width: 100%;" data-i18n="submit_post">
               Enviar relato para o mural
             </button>
           </form>
@@ -265,23 +264,23 @@
       <p id="modal-content" style="white-space: pre-line; color: var(--text-main); margin-bottom: 20px; line-height: 1.7;"></p>
 
       <div style="display: flex; gap: 10px; align-items: center;">
-        <button id="modal-hug-btn" class="btn btn-accent btn-sm">💚 Eu te entendo (<span id="modal-hugs">0</span>)</button>
+        <button id="modal-hug-btn" class="btn btn-accent btn-sm">💚 <span data-i18n="hug_label">Eu te entendo</span> (<span id="modal-hugs">0</span>)</button>
       </div>
 
       <div class="comments-section">
-        <h3 style="font-size: 1.08rem; font-weight: 800; margin-bottom: 14px;">Comentários de acolhimento</h3>
+        <h3 style="font-size: 1.08rem; font-weight: 800; margin-bottom: 14px;" data-i18n="modal_comments_title">Comentários de acolhimento</h3>
         <div id="modal-comments"></div>
 
         <form id="comment-form" style="margin-top: 20px;">
-          <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 10px;">Deixar um comentário (sem cadastro)</h4>
+          <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 10px;" data-i18n="modal_leave_comment">Deixar um comentário (sem cadastro)</h4>
           <div id="comment-feedback"></div>
           <div class="form-group">
-            <input id="comment-author" class="input" type="text" maxlength="60" placeholder="Seu nome ou apelido (opcional — padrão Anônimo)" />
+            <input id="comment-author" class="input" type="text" maxlength="60" data-i18n-placeholder="placeholder_comment_author" placeholder="Seu nome ou apelido (opcional — padrão Anônimo)" />
           </div>
           <div class="form-group">
-            <textarea id="comment-content" class="textarea" rows="3" maxlength="2000" required placeholder="Escreva uma palavra de apoio ou compartilhe sua experiência..."></textarea>
+            <textarea id="comment-content" class="textarea" rows="3" maxlength="2000" required data-i18n-placeholder="placeholder_comment_content" placeholder="Escreva uma palavra de apoio ou compartilhe sua experiência..."></textarea>
           </div>
-          <button type="submit" class="btn btn-primary btn-sm">Enviar comentário</button>
+          <button type="submit" class="btn btn-primary btn-sm" data-i18n="submit_comment">Enviar comentário</button>
         </form>
       </div>
     </div>
@@ -289,12 +288,12 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p><strong class="notranslate" translate="no">MCS Zebras</strong> — Comunidade global de escuta, informação e acolhimento para SQM (MCS) e doenças raras.</p>
-      <p style="margin-top: 6px;">Aviso: Os relatos refletem vivências pessoais e não substituem diagnóstico ou acompanhamento médico profissional.</p>
+      <p data-i18n-html="footer_line1_html"><strong>MCS Zebras</strong> — Comunidade global de escuta, informação e acolhimento para SQM (MCS) e doenças raras.</p>
+      <p style="margin-top: 6px;" data-i18n="footer_line2">Aviso: Os relatos refletem vivências pessoais e não substituem diagnóstico ou acompanhamento médico profissional.</p>
     </div>
   </footer>
 
+  <script src="/static/i18n.js"></script>
   <script src="/static/app.js"></script>
-  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
 </body>
 </html>

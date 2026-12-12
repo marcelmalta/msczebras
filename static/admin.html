@@ -90,6 +90,7 @@
           <button class="tab-btn active" data-admin-tab="posts">Moderar Postagens</button>
           <button class="tab-btn" data-admin-tab="comments">Moderar Comentários</button>
           <button class="tab-btn" data-admin-tab="syndromes">Cadastrar Nova Síndrome Rara</button>
+          <button class="tab-btn" data-admin-tab="gemini">✨ Tradução Gemini IA</button>
         </div>
 
         <!-- Tab: Posts -->
@@ -156,6 +157,48 @@
                 <textarea id="syn-tips" class="textarea" rows="3" placeholder="Manter diário de gatilhos&#10;Acompanhamento multidisciplinar"></textarea>
               </div>
               <button type="submit" class="btn btn-primary">Salvar Síndrome no Portal</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Tab: Gemini AI Translation -->
+        <div id="tab-gemini" style="display: none;">
+          <div class="syndrome-panel" style="max-width: 720px;">
+            <span class="syndrome-tag">Gemini API • Cache SQLite</span>
+            <h3 style="margin-bottom: 8px;">Tradução Médica Automática de Relatos e Comentários</h3>
+            <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 16px;">
+              A interface e os 4 guias base já são traduzidos instantaneamente sem gastar cota. Com a chave gratuita do
+              <strong>Google AI Studio</strong> (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>),
+              o servidor traduz automaticamente novos relatos, comentários e síndromes cadastradas com precisão médica e salva tudo em cache no banco <code>SQLite</code> (sem expor sua chave no GitHub).
+            </p>
+
+            <div class="info-box" style="margin-bottom: 18px;">
+              <p style="font-size: 0.9rem;">
+                <strong>Status da chave:</strong> <span id="gemini-key-status">Verificando...</span><br />
+                <strong>Traduções salvas no cache SQLite:</strong> <span id="gemini-cache-count">0</span>
+              </p>
+            </div>
+
+            <div id="gemini-feedback"></div>
+
+            <form id="gemini-form">
+              <div class="form-group">
+                <label for="gemini-api-key">Chave da API do Gemini (AI Studio)</label>
+                <input id="gemini-api-key" type="password" class="input" placeholder="Cole sua chave AIza... (deixe em branco para manter a atual)" />
+              </div>
+
+              <div class="form-group">
+                <label for="gemini-model-select">Modelo Gemini</label>
+                <select id="gemini-model-select" class="select">
+                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recomendado — rápido e econômico)</option>
+                  <option value="gemini-4-hydrogen">gemini-4-hydrogen (Geral balanceado)</option>
+                </select>
+              </div>
+
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="submit" class="btn btn-primary">Salvar e Testar Tradução</button>
+                <button id="clear-gemini-btn" type="button" class="btn btn-danger btn-sm">Remover Chave</button>
+              </div>
             </form>
           </div>
         </div>

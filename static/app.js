@@ -2,6 +2,59 @@ let syndromes = [];
 let activeSyndromeSlug = "sqm";
 let currentModalPostId = null;
 
+const SUPPORTED_LANGS = ["pt", "en", "es", "fr", "de", "it"];
+const LOCALE_MAP = {
+  pt: "pt-BR",
+  en: "en-US",
+  es: "es-ES",
+  fr: "fr-FR",
+  de: "de-DE",
+  it: "it-IT",
+};
+
+function detectInitialLang() {
+  const saved = localStorage.getItem("mcs_zebras_lang");
+  if (saved && SUPPORTED_LANGS.includes(saved)) {
+    return saved;
+  }
+  const browserLang = ((navigator.language || "pt").split("-")[0] || "pt").toLowerCase();
+  return SUPPORTED_LANGS.includes(browserLang) ? browserLang : "pt";
+}
+
+let currentLang = detectInitialLang();
+
+function t(key) {
+  const dict = (window.MCS_I18N && window.MCS_I18N.ui) || {};
+  return (dict[currentLang] && dict[currentLang][key]) || (dict.pt && dict.pt[key]) || key;
+}
+
+function translateCategory(catKey) {
+  const cats = (window.MCS_I18N && window.MCS_I18N.categories) || {};
+  if (cats[catKey] && cats[catKey][currentLang]) {
+    return cats[catKey][currentLang];
+  }
+  return catKey;
+}
+
+function localizeSyndrome(rawSyndrome) {
+  if (!rawSyndrome || currentLang === "pt") return rawSyndrome;
+  const overrides =
+    window.MCS_I18N &&
+    window.MCS_I18N.syndromes &&
+    window.MCS_I18N.syndromes[rawSyndrome.slug] &&
+    window.MCS_I18N.syndromes[rawSyndrome.slug][currentLang];
+  if (!overrides) return rawSyndrome;
+  return { ...rawSyndrome, ...overrides };
+}
+
+function localizeAuthor(name) {
+  if (!name) return t("anonymous_name");
+  if (name === "Anônimo(a)" || name === "Anonimo(a)") {
+    return t("anonymous_name");
+  }
+  return name;
+}
+
 function escapeHtml(str) {
   const div = document.createElement("div");
   div.textContent = str ?? "";
@@ -11,7 +64,7 @@ function escapeHtml(str) {
 function formatDate(iso) {
   if (!iso) return "";
   try {
-    return new Date(iso).toLocaleDateString("pt-BR", {
+    return new Date(iso).toLocaleDateString(LOCALE_MAP[currentLang] || "pt-BR", {
       day: "2-digit",
       month: "short",
       year: "numeric",
@@ -52,6 +105,36 @@ function markPostHugged(postId) {
   } catch {}
 }
 
+function applyStaticTranslations() {
+  document.documentElement.lang = LOCALE_MAP[currentLang] || "pt-BR";
+  document.title = t("page_title");
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+    el.innerHTML = t(el.getAttribute("data-i18n-html"));
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
+  });
+
+  // Atualiza rótulos das categorias nos selects mantendo os valores originais do banco
+  ["filter-category", "post-category"].forEach((selId) => {
+    const sel = document.getElementById(selId);
+    if (!sel) return;
+    Array.from(sel.options).forEach((opt) => {
+      if (opt.value === "all") {
+        opt.textContent = t("filter_all_categories");
+      } else {
+        opt.textContent = translateCategory(opt.value);
+      }
+    });
+  });
+}
+
 // --- Modo Conforto Visual (Claro / Escuro Suave) ---
 (function initThemeToggle() {
   const btn = document.getElementById("theme-toggle");
@@ -82,12 +165,15 @@ function markPostHugged(postId) {
 })();
 
 async function loadSyndromes() {
-  const res = await fetch("/api/syndromes");
-  syndromes = await res.json();
+  const res = await fetch(`/api/syndromes?lang=${encodeURIComponent(currentLang)}`);
+  const rawList = await res.json();
+  syndromes = rawList.map(localizeSyndrome);
 
   const tabsEl = document.getElementById("syndrome-tabs");
   const filterSelect = document.getElementById("filter-syndrome");
   const postSelect = document.getElementById("post-syndrome");
+  const prevFilter = filterSelect.value || "all";
+  const prevPostSyn = postSelect.value || "sqm";
 
   tabsEl.innerHTML = syndromes
     .map(
@@ -107,13 +193,14 @@ async function loadSyndromes() {
   });
 
   filterSelect.innerHTML =
-    `<option value="all">Todas as síndromes</option>` +
+    `<option value="all">${escapeHtml(t("filter_all_syndromes"))}</option>` +
     syndromes
       .map(
         (s) =>
           `<option value="${escapeHtml(s.slug)}">${escapeHtml(s.acronym)} — ${escapeHtml(s.name)}</option>`
       )
       .join("");
+  filterSelect.value = prevFilter;
 
   postSelect.innerHTML = syndromes
     .map(
@@ -121,6 +208,9 @@ async function loadSyndromes() {
         `<option value="${escapeHtml(s.slug)}">${escapeHtml(s.acronym)} — ${escapeHtml(s.name)}</option>`
     )
     .join("");
+  if (syndromes.some((s) => s.slug === prevPostSyn)) {
+    postSelect.value = prevPostSyn;
+  }
 
   renderSyndromeDetail();
 }
@@ -149,7 +239,7 @@ function renderSyndromeDetail() {
           <div class="info-box-icon" aria-hidden="true">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           </div>
-          <h4>Sinais e sintomas relatados</h4>
+          <h4>${escapeHtml(t("box_symptoms"))}</h4>
         </div>
         <ul>${s.symptoms.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>
       </div>
@@ -158,7 +248,7 @@ function renderSyndromeDetail() {
           <div class="info-box-icon" aria-hidden="true">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
           </div>
-          <h4>Gatilhos comuns no cotidiano</h4>
+          <h4>${escapeHtml(t("box_triggers"))}</h4>
         </div>
         <ul>${s.triggers.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>
       </div>
@@ -167,7 +257,7 @@ function renderSyndromeDetail() {
           <div class="info-box-icon" aria-hidden="true">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           </div>
-          <h4>Cuidados e adaptações práticas</h4>
+          <h4>${escapeHtml(t("box_tips"))}</h4>
         </div>
         <ul>${s.daily_tips.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>
       </div>
@@ -181,8 +271,9 @@ async function loadPosts() {
   const q = document.getElementById("filter-search").value.trim();
 
   const params = new URLSearchParams();
-  if (syndrome !== "all") params.set("syndrome", syndrome);
-  if (category !== "all") params.set("category", category);
+  params.set("lang", currentLang);
+  if (syndrome && syndrome !== "all") params.set("syndrome", syndrome);
+  if (category && category !== "all") params.set("category", category);
   if (q) params.set("q", q);
 
   const res = await fetch(`/api/posts?${params.toString()}`);
@@ -192,7 +283,7 @@ async function loadPosts() {
   if (!posts.length) {
     listEl.innerHTML = `
       <div class="empty-state">
-        <p>Nenhum relato encontrado para esse filtro ainda. Que tal ser a primeira pessoa a compartilhar?</p>
+        <p>${escapeHtml(t("empty_posts"))}</p>
       </div>
     `;
     return;
@@ -201,29 +292,36 @@ async function loadPosts() {
   listEl.innerHTML = posts
     .map((p) => {
       const huggedClass = isPostHugged(p.id) ? "hugged" : "";
+      const synMatch = syndromes.find((s) => s.slug === p.syndrome_slug);
+      const synBadge = synMatch ? synMatch.acronym : p.syndrome_acronym;
+      const aiBadge = p.is_translated
+        ? `<span class="badge badge-category" title="${escapeHtml(t("translated_badge"))}">✨ ${escapeHtml(t("translated_badge"))}</span>`
+        : "";
+
       return `
       <article class="post-card">
         <div class="post-top">
           <div class="author-row">
-            <div class="avatar-circle notranslate" translate="no">${escapeHtml(getInitials(p.author_name))}</div>
+            <div class="avatar-circle">${escapeHtml(getInitials(p.author_name))}</div>
             <div class="author-info">
-              <strong>${escapeHtml(p.author_name)}</strong>
+              <strong>${escapeHtml(localizeAuthor(p.author_name))}</strong>
               <span>${formatDate(p.created_at)}</span>
             </div>
           </div>
           <div class="post-meta">
-            <span class="badge badge-syndrome">${escapeHtml(p.syndrome_acronym)}</span>
-            <span class="badge badge-category">${escapeHtml(p.category)}</span>
+            <span class="badge badge-syndrome">${escapeHtml(synBadge)}</span>
+            <span class="badge badge-category">${escapeHtml(translateCategory(p.category))}</span>
+            ${aiBadge}
           </div>
         </div>
         <h3 data-open-post="${p.id}">${escapeHtml(p.title)}</h3>
         <p class="post-excerpt">${escapeHtml(p.content)}</p>
         <div class="post-footer">
           <button class="btn btn-accent btn-sm ${huggedClass}" data-hug-post="${p.id}">
-            💚 Eu te entendo (<span>${p.hugs_count}</span>)
+            💚 ${escapeHtml(t("hug_label"))} (<span>${p.hugs_count}</span>)
           </button>
           <button class="btn btn-secondary btn-sm" data-open-post="${p.id}">
-            💬 Comentários (${p.comments_count})
+            💬 ${escapeHtml(t("comments_btn"))} (${p.comments_count})
           </button>
         </div>
       </article>
@@ -252,14 +350,21 @@ async function loadPosts() {
 async function openPostModal(postId) {
   currentModalPostId = postId;
   document.getElementById("comment-feedback").innerHTML = "";
-  const res = await fetch(`/api/posts/${postId}`);
+  const res = await fetch(`/api/posts/${postId}?lang=${encodeURIComponent(currentLang)}`);
   if (!res.ok) return;
   const post = await res.json();
 
+  const synMatch = syndromes.find((s) => s.slug === post.syndrome_slug);
+  const synBadge = synMatch ? synMatch.acronym : post.syndrome_acronym;
+  const aiBadge = post.is_translated
+    ? `<span class="badge badge-category">✨ ${escapeHtml(t("translated_badge"))}</span>`
+    : "";
+
   document.getElementById("modal-meta").innerHTML = `
-    <span class="badge badge-syndrome">${escapeHtml(post.syndrome_acronym)}</span>
-    <span class="badge badge-category">${escapeHtml(post.category)}</span>
-    <span>Por <strong>${escapeHtml(post.author_name)}</strong> • ${formatDate(post.created_at)}</span>
+    <span class="badge badge-syndrome">${escapeHtml(synBadge)}</span>
+    <span class="badge badge-category">${escapeHtml(translateCategory(post.category))}</span>
+    ${aiBadge}
+    <span>${escapeHtml(t("modal_by"))} <strong>${escapeHtml(localizeAuthor(post.author_name))}</strong> • ${formatDate(post.created_at)}</span>
   `;
   document.getElementById("modal-title").textContent = post.title;
   document.getElementById("modal-content").textContent = post.content;
@@ -270,15 +375,15 @@ async function openPostModal(postId) {
 
   const commentsEl = document.getElementById("modal-comments");
   if (!post.comments.length) {
-    commentsEl.innerHTML = `<p style="color: var(--text-muted); font-size: 0.92rem;">Ainda não há comentários aprovados neste relato. Deixe uma mensagem de apoio!</p>`;
+    commentsEl.innerHTML = `<p style="color: var(--text-muted); font-size: 0.92rem;">${escapeHtml(t("modal_no_comments"))}</p>`;
   } else {
     commentsEl.innerHTML = post.comments
       .map(
         (c) => `
         <div class="comment-item">
           <div class="comment-head">
-            <strong>${escapeHtml(c.author_name)}</strong>
-            <span>${formatDate(c.created_at)}</span>
+            <strong>${escapeHtml(localizeAuthor(c.author_name))}</strong>
+            <span>${c.is_translated ? "✨ " : ""}${formatDate(c.created_at)}</span>
           </div>
           <p style="white-space: pre-line; font-size: 0.94rem;">${escapeHtml(c.content)}</p>
         </div>
@@ -331,7 +436,7 @@ document.getElementById("post-form").addEventListener("submit", async (e) => {
   const data = await res.json();
 
   if (res.ok) {
-    feedback.innerHTML = `<div class="alert alert-success">${escapeHtml(data.message)}</div>`;
+    feedback.innerHTML = `<div class="alert alert-success">${escapeHtml(t("post_pending_ok"))}</div>`;
     document.getElementById("post-title").value = "";
     document.getElementById("post-content").value = "";
   } else {
@@ -356,7 +461,8 @@ document.getElementById("comment-form").addEventListener("submit", async (e) => 
   const data = await res.json();
 
   if (res.ok) {
-    feedback.innerHTML = `<div class="alert alert-success">${escapeHtml(data.message)}</div>`;
+    const msg = data.status === "approved" ? t("comment_approved_ok") : t("comment_pending_ok");
+    feedback.innerHTML = `<div class="alert alert-success">${escapeHtml(msg)}</div>`;
     document.getElementById("comment-content").value = "";
     if (data.status === "approved") {
       await openPostModal(currentModalPostId);
@@ -371,77 +477,23 @@ document.getElementById("filter-syndrome").addEventListener("change", loadPosts)
 document.getElementById("filter-category").addEventListener("change", loadPosts);
 document.getElementById("filter-search").addEventListener("input", loadPosts);
 
-// --- Tradução Automática e Seletor de Idioma (Google Translate) ---
-const SUPPORTED_AUTO_LANGS = ["en", "es", "fr", "de", "it"];
-
-function getSavedOrAutoLang() {
-  const saved = localStorage.getItem("mcs_zebras_lang");
-  if (saved) return saved;
-  const browserLang = ((navigator.language || "pt").split("-")[0] || "pt").toLowerCase();
-  if (browserLang !== "pt" && SUPPORTED_AUTO_LANGS.includes(browserLang)) {
-    return browserLang;
-  }
-  return "pt";
-}
-
-function setGoogTransCookie(targetLang) {
-  if (!targetLang || targetLang === "pt") {
-    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-    document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${location.hostname};`;
-  } else {
-    const val = `/pt/${targetLang}`;
-    document.cookie = `googtrans=${val}; path=/; SameSite=Lax`;
-  }
-}
-
-function applyTranslationLanguage(lang, triggerReloadIfCleared = false) {
-  localStorage.setItem("mcs_zebras_lang", lang);
-  setGoogTransCookie(lang);
-
-  const combo = document.querySelector(".goog-te-combo");
-  if (combo) {
-    if (lang === "pt") {
-      if (triggerReloadIfCleared) {
-        location.reload();
-      }
-      return;
-    }
-    combo.value = lang;
-    combo.dispatchEvent(new Event("change"));
-  } else if (triggerReloadIfCleared) {
-    location.reload();
-  }
-}
-
-window.googleTranslateElementInit = function () {
-  if (!window.google || !window.google.translate) return;
-  new window.google.translate.TranslateElement(
-    {
-      pageLanguage: "pt",
-      includedLanguages: "pt,en,es,fr,de,it",
-      autoDisplay: false,
-    },
-    "google_translate_element"
-  );
-
-  const targetLang = getSavedOrAutoLang();
-  if (targetLang !== "pt") {
-    setTimeout(() => applyTranslationLanguage(targetLang, false), 500);
-  }
-};
-
+// --- Seletor de Idioma Nativo + Gemini Backend ---
 (function initLanguageControl() {
   const langSelect = document.getElementById("lang-select");
   if (!langSelect) return;
-  const initialLang = getSavedOrAutoLang();
-  langSelect.value = initialLang;
-  if (initialLang !== "pt") {
-    setGoogTransCookie(initialLang);
-  }
-  langSelect.addEventListener("change", (e) => {
-    applyTranslationLanguage(e.target.value, true);
+  langSelect.value = currentLang;
+
+  langSelect.addEventListener("change", async (e) => {
+    currentLang = SUPPORTED_LANGS.includes(e.target.value) ? e.target.value : "pt";
+    localStorage.setItem("mcs_zebras_lang", currentLang);
+    applyStaticTranslations();
+    await loadSyndromes();
+    await loadPosts();
+    if (currentModalPostId && document.getElementById("post-modal").classList.contains("open")) {
+      await openPostModal(currentModalPostId);
+    }
   });
 })();
 
-loadSyndromes();
-loadPosts();
+applyStaticTranslations();
+loadSyndromes().then(loadPosts);

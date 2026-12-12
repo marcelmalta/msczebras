@@ -60,6 +60,21 @@ async function loadOverview() {
   document.getElementById("stat-approved-posts").textContent = data.approved_posts;
   document.getElementById("stat-approved-comments").textContent = data.approved_comments;
   document.getElementById("comment-mode-select").value = data.comment_moderation;
+
+  const keyStatusEl = document.getElementById("gemini-key-status");
+  if (keyStatusEl) {
+    keyStatusEl.innerHTML = data.has_gemini_key
+      ? `<span class="badge badge-approved">Ativa (${escapeHtml(data.gemini_key_masked)})</span>`
+      : `<span class="badge badge-pending">Não configurada</span>`;
+  }
+  const cacheEl = document.getElementById("gemini-cache-count");
+  if (cacheEl) {
+    cacheEl.textContent = data.cached_translations ?? 0;
+  }
+  const modelSel = document.getElementById("gemini-model-select");
+  if (modelSel && data.gemini_model) {
+    modelSel.value = data.gemini_model;
+  }
 }
 
 async function loadAdminPosts() {
@@ -228,6 +243,10 @@ document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
     document.getElementById("tab-posts").style.display = tab === "posts" ? "block" : "none";
     document.getElementById("tab-comments").style.display = tab === "comments" ? "block" : "none";
     document.getElementById("tab-syndromes").style.display = tab === "syndromes" ? "block" : "none";
+    const geminiTab = document.getElementById("tab-gemini");
+    if (geminiTab) {
+      geminiTab.style.display = tab === "gemini" ? "block" : "none";
+    }
   });
 });
 
@@ -260,4 +279,43 @@ document.getElementById("syndrome-form").addEventListener("submit", async (e) =>
 if (adminToken) {
   toggleAuthUI(true);
   refreshAll().catch(() => {});
+}
+
+const geminiForm = document.getElementById("gemini-form");
+if (geminiForm) {
+  geminiForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById("gemini-feedback");
+    fb.innerHTML = `<div class="alert alert-success">Testando tradução médica na API do Gemini...</div>`;
+    const payload = {
+      api_key: document.getElementById("gemini-api-key").value.trim(),
+      gemini_model: document.getElementById("gemini-model-select").value,
+      test: true,
+    };
+    const res = await adminFetch("/api/admin/gemini", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      document.getElementById("gemini-api-key").value = "";
+      fb.innerHTML = `<div class="alert alert-success"><strong>Chave configurada e testada com sucesso!</strong><br/>Exemplo traduzido: <em>"${escapeHtml(data.test_translation || "")}"</em></div>`;
+      await loadOverview();
+    } else {
+      fb.innerHTML = `<div class="alert alert-error">${escapeHtml(data.error || "Erro ao validar chave Gemini.")}</div>`;
+    }
+  });
+}
+
+const clearGeminiBtn = document.getElementById("clear-gemini-btn");
+if (clearGeminiBtn) {
+  clearGeminiBtn.addEventListener("click", async () => {
+    if (!confirm("Remover a chave da API do Gemini salva no banco?")) return;
+    await adminFetch("/api/admin/gemini", {
+      method: "POST",
+      body: JSON.stringify({ clear: true }),
+    });
+    document.getElementById("gemini-feedback").innerHTML = `<div class="alert alert-success">Chave removida.</div>`;
+    await loadOverview();
+  });
 }
