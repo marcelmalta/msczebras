@@ -21,6 +21,66 @@ function formatDate(iso) {
   }
 }
 
+function getInitials(name) {
+  const clean = (name || "").trim();
+  if (!clean || clean.toLowerCase().startsWith("anônimo") || clean.toLowerCase().startsWith("anonimo")) {
+    return "✦";
+  }
+  const parts = clean.split(/\s+/);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  return clean.slice(0, 2).toUpperCase();
+}
+
+function isPostHugged(postId) {
+  try {
+    const list = JSON.parse(localStorage.getItem("mcs_zebras_hugs") || "[]");
+    return Array.isArray(list) && list.includes(postId);
+  } catch {
+    return false;
+  }
+}
+
+function markPostHugged(postId) {
+  try {
+    const list = JSON.parse(localStorage.getItem("mcs_zebras_hugs") || "[]");
+    if (Array.isArray(list) && !list.includes(postId)) {
+      list.push(postId);
+      localStorage.setItem("mcs_zebras_hugs", JSON.stringify(list));
+    }
+  } catch {}
+}
+
+// --- Modo Conforto Visual (Claro / Escuro Suave) ---
+(function initThemeToggle() {
+  const btn = document.getElementById("theme-toggle");
+  const moon = document.getElementById("theme-icon-moon");
+  const sun = document.getElementById("theme-icon-sun");
+  if (!btn) return;
+
+  function syncIcons() {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (moon && sun) {
+      moon.style.display = isDark ? "none" : "block";
+      sun.style.display = isDark ? "block" : "none";
+    }
+  }
+
+  syncIcons();
+  btn.addEventListener("click", () => {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (isDark) {
+      document.documentElement.removeAttribute("data-theme");
+      localStorage.setItem("mcs_zebras_theme", "light");
+    } else {
+      document.documentElement.setAttribute("data-theme", "dark");
+      localStorage.setItem("mcs_zebras_theme", "dark");
+    }
+    syncIcons();
+  });
+})();
+
 async function loadSyndromes() {
   const res = await fetch("/api/syndromes");
   syndromes = await res.json();
@@ -79,20 +139,36 @@ function renderSyndromeDetail() {
 
   detailEl.innerHTML = `
     <div class="syndrome-lead">
-      <h3>${escapeHtml(s.acronym)} — ${escapeHtml(s.name)}</h3>
+      <span class="syndrome-tag">${escapeHtml(s.acronym)}</span>
+      <h3>${escapeHtml(s.name)}</h3>
       <p>${escapeHtml(s.what_is)}</p>
     </div>
     <div class="syndrome-columns">
       <div class="info-box">
-        <h4>Sinais e sintomas relatados</h4>
+        <div class="info-box-head">
+          <div class="info-box-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <h4>Sinais e sintomas relatados</h4>
+        </div>
         <ul>${s.symptoms.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>
       </div>
       <div class="info-box">
-        <h4>Gatilhos comuns no cotidiano</h4>
+        <div class="info-box-head">
+          <div class="info-box-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <h4>Gatilhos comuns no cotidiano</h4>
+        </div>
         <ul>${s.triggers.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>
       </div>
       <div class="info-box">
-        <h4>Cuidados e adaptações práticas</h4>
+        <div class="info-box-head">
+          <div class="info-box-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h4>Cuidados e adaptações práticas</h4>
+        </div>
         <ul>${s.daily_tips.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>
       </div>
     </div>
@@ -123,19 +199,27 @@ async function loadPosts() {
   }
 
   listEl.innerHTML = posts
-    .map(
-      (p) => `
+    .map((p) => {
+      const huggedClass = isPostHugged(p.id) ? "hugged" : "";
+      return `
       <article class="post-card">
-        <div class="post-meta">
-          <span class="badge badge-syndrome">${escapeHtml(p.syndrome_acronym)}</span>
-          <span class="badge badge-category">${escapeHtml(p.category)}</span>
-          <span>Por <strong>${escapeHtml(p.author_name)}</strong></span>
-          <span>• ${formatDate(p.created_at)}</span>
+        <div class="post-top">
+          <div class="author-row">
+            <div class="avatar-circle notranslate" translate="no">${escapeHtml(getInitials(p.author_name))}</div>
+            <div class="author-info">
+              <strong>${escapeHtml(p.author_name)}</strong>
+              <span>${formatDate(p.created_at)}</span>
+            </div>
+          </div>
+          <div class="post-meta">
+            <span class="badge badge-syndrome">${escapeHtml(p.syndrome_acronym)}</span>
+            <span class="badge badge-category">${escapeHtml(p.category)}</span>
+          </div>
         </div>
         <h3 data-open-post="${p.id}">${escapeHtml(p.title)}</h3>
         <p class="post-excerpt">${escapeHtml(p.content)}</p>
         <div class="post-footer">
-          <button class="btn btn-accent btn-sm" data-hug-post="${p.id}">
+          <button class="btn btn-accent btn-sm ${huggedClass}" data-hug-post="${p.id}">
             💚 Eu te entendo (<span>${p.hugs_count}</span>)
           </button>
           <button class="btn btn-secondary btn-sm" data-open-post="${p.id}">
@@ -143,8 +227,8 @@ async function loadPosts() {
           </button>
         </div>
       </article>
-    `
-    )
+    `;
+    })
     .join("");
 
   listEl.querySelectorAll("[data-open-post]").forEach((el) => {
@@ -158,6 +242,8 @@ async function loadPosts() {
       if (r.ok) {
         const data = await r.json();
         btn.querySelector("span").textContent = data.hugs_count;
+        btn.classList.add("hugged");
+        markPostHugged(id);
       }
     });
   });
@@ -178,6 +264,9 @@ async function openPostModal(postId) {
   document.getElementById("modal-title").textContent = post.title;
   document.getElementById("modal-content").textContent = post.content;
   document.getElementById("modal-hugs").textContent = post.hugs_count;
+
+  const modalHugBtn = document.getElementById("modal-hug-btn");
+  modalHugBtn.classList.toggle("hugged", isPostHugged(post.id));
 
   const commentsEl = document.getElementById("modal-comments");
   if (!post.comments.length) {
@@ -217,6 +306,8 @@ document.getElementById("modal-hug-btn").addEventListener("click", async () => {
   if (r.ok) {
     const data = await r.json();
     document.getElementById("modal-hugs").textContent = data.hugs_count;
+    document.getElementById("modal-hug-btn").classList.add("hugged");
+    markPostHugged(currentModalPostId);
     loadPosts();
   }
 });
