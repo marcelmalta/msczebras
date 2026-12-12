@@ -25,9 +25,20 @@ function detectInitialLang() {
 
 let currentLang = detectInitialLang();
 
-function t(key) {
+function lookupI18n(key) {
   const dict = (window.MCS_I18N && window.MCS_I18N.ui) || {};
-  return (dict[currentLang] && dict[currentLang][key]) || (dict.pt && dict.pt[key]) || key;
+  if (dict[currentLang] && dict[currentLang][key] !== undefined) {
+    return dict[currentLang][key];
+  }
+  if (dict.pt && dict.pt[key] !== undefined) {
+    return dict.pt[key];
+  }
+  return null;
+}
+
+function t(key) {
+  const val = lookupI18n(key);
+  return val !== null ? val : key;
 }
 
 function translateCategory(catKey) {
@@ -112,15 +123,18 @@ function applyStaticTranslations() {
   document.title = t("page_title");
 
   document.querySelectorAll("[data-i18n]").forEach((el) => {
-    el.textContent = t(el.getAttribute("data-i18n"));
+    const val = lookupI18n(el.getAttribute("data-i18n"));
+    if (val !== null) el.textContent = val;
   });
 
   document.querySelectorAll("[data-i18n-html]").forEach((el) => {
-    el.innerHTML = t(el.getAttribute("data-i18n-html"));
+    const val = lookupI18n(el.getAttribute("data-i18n-html"));
+    if (val !== null) el.innerHTML = val;
   });
 
   document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
-    el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
+    const val = lookupI18n(el.getAttribute("data-i18n-placeholder"));
+    if (val !== null) el.setAttribute("placeholder", val);
   });
 
   document.querySelectorAll("[data-feed-cat-label]").forEach((el) => {
@@ -225,8 +239,15 @@ async function loadFeed() {
     params.set("category", activeFeedCategory);
   }
 
-  const res = await fetch(`/api/feed?${params.toString()}`);
-  const items = await res.json();
+  let items = [];
+  try {
+    const res = await fetch(`/api/feed?${params.toString()}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    items = await res.json();
+  } catch {
+    gridEl.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;"><p>${escapeHtml(t("feed_empty"))}</p></div>`;
+    return;
+  }
 
   if (!items.length) {
     gridEl.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;"><p>${escapeHtml(t("feed_empty"))}</p></div>`;

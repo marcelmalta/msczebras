@@ -21,6 +21,12 @@ DirectoryIndex index.php
   RewriteRule ^api/(.*)$ api.php?route=$1 [QSA,L]
 </IfModule>
 
+<FilesMatch "\.(html)$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache, must-revalidate"
+  </IfModule>
+</FilesMatch>
+
 <FilesMatch "\.(db|sqlite|sqlite3|py|md)$">
   <IfModule mod_authz_core.c>
     Require all denied
