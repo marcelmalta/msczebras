@@ -238,6 +238,16 @@ async def handle_central_page(request: web.Request) -> web.FileResponse:
     return web.FileResponse(STATIC_DIR / "central" / "index.html")
 
 
+async def handle_sw(request: web.Request) -> web.FileResponse:
+    return web.FileResponse(
+        BASE_DIR / "sw.js",
+        headers={
+            "Cache-Control": "no-cache, must-revalidate",
+            "Service-Worker-Allowed": "/",
+        },
+    )
+
+
 async def api_list_syndromes(request: web.Request) -> web.Response:
     lang = normalize_lang(request.query.get("lang", "pt"))
     with get_connection() as conn:
@@ -1106,6 +1116,7 @@ def create_app() -> web.Application:
     init_db()
     app = web.Application()
     app.router.add_get("/", handle_index)
+    app.router.add_get("/sw.js", handle_sw)
     app.router.add_get("/admin", handle_admin_page)
     app.router.add_get("/central", handle_central_page)
     app.router.add_get("/central/", handle_central_page)

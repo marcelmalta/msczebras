@@ -8,9 +8,13 @@
   <meta name="keywords" content="SQM, MCS, Sensibilidade Química Múltipla, Síndrome Química Múltipla, MCS Zebras, doenças raras, sem fragrância, @sqmbrasil" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#2E6B36" />
-  <link rel="manifest" href="/static/manifest.json?v=20261223a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MCS Zebras" />
+  <link rel="manifest" href="/static/manifest.json?v=20261223c" />
   <link rel="icon" type="image/svg+xml" href="/static/icon-sqm.svg" />
-  <link rel="apple-touch-icon" href="/static/icon-sqm-192.png" />
+  <link rel="apple-touch-icon" href="/static/icon-sqm-192.png?v=20261223c" />
 
   <!-- Open Graph / WhatsApp / Instagram Direct -->
   <meta property="og:type" content="website" />
@@ -50,8 +54,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
 
-  <link rel="stylesheet" href="/static/styles.css?v=20261223b" />
-  <link rel="stylesheet" href="/static/mcs-repaginada.css?v=20261223b" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261223c" />
+  <link rel="stylesheet" href="/static/mcs-repaginada.css?v=20261223c" />
   <script>
     (function() {
       try {
@@ -117,6 +121,10 @@
             <span data-i18n="compose_badge">Sem cadastro • Espaço moderado</span>
           </div>
         </div>
+        <button id="btn-sidebar-install-pwa" type="button" class="stitch-sidebar-pwa-btn" data-pwa-install>
+          <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">install_mobile</span>
+          <span data-i18n="pwa_install_short">Instalar App</span>
+        </button>
         <a href="https://www.instagram.com/sqmbrasil/" target="_blank" rel="noopener" class="sidebar-insta">
           Instagram @sqmbrasil ↗
         </a>
@@ -209,6 +217,10 @@
                 <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">add</span>
                 <span data-i18n="nav_send">Enviar Relato</span>
               </a>
+              <button id="btn-install-pwa" type="button" class="stitch-install-btn stitch-btn-block" data-pwa-install>
+                <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">install_mobile</span>
+                <span data-i18n="pwa_install_btn">Instalar aplicativo no celular ou PC</span>
+              </button>
             </div>
           </article>
         </section>
@@ -386,6 +398,8 @@
             <a href="#conheca">Guia SQM</a>
             <span aria-hidden="true">•</span>
             <a href="#comunidade">Relatos</a>
+            <span aria-hidden="true" data-pwa-install-sep>•</span>
+            <button id="btn-footer-install-pwa" type="button" class="stitch-footer-pwa-link" data-pwa-install data-i18n="pwa_install_short">Instalar App</button>
           </p>
         </div>
       </footer>
@@ -439,6 +453,29 @@
     </div>
   </div>
 
+  <!-- Modal Stitch: Guia Rápido de Instalação do Aplicativo (iOS / Navegadores) -->
+  <div id="modal-pwa-install" class="stitch-dialog-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-pwa-title">
+    <div class="stitch-dialog-card">
+      <div class="stitch-dialog-head">
+        <h2 id="modal-pwa-title" data-i18n="pwa_modal_title">Instalar aplicativo MCS Zebras</h2>
+        <p data-i18n="pwa_modal_sub">Tenha acesso rápido na tela inicial, em tela cheia e sem precisar baixar de loja:</p>
+      </div>
+      <div class="stitch-pwa-steps">
+        <div class="stitch-pwa-step" id="pwa-step-ios">
+          <span class="material-symbols-outlined" aria-hidden="true">ios_share</span>
+          <p data-i18n="pwa_step_ios">No iPhone / Safari: toque no ícone Compartilhar na barra do navegador e escolha "Adicionar à Tela de Início".</p>
+        </div>
+        <div class="stitch-pwa-step" id="pwa-step-browser">
+          <span class="material-symbols-outlined" aria-hidden="true">more_vert</span>
+          <p data-i18n="pwa_step_browser">No Android ou Computador: abra o menu do navegador (⋮) e toque em "Instalar aplicativo" ou "Adicionar à tela inicial".</p>
+        </div>
+      </div>
+      <button id="btn-close-pwa-modal" type="button" class="stitch-primary-btn stitch-btn-block">
+        <span data-i18n="comfort_close">Fechar</span>
+      </button>
+    </div>
+  </div>
+
   <!-- Modal de Leitura e Comentários -->
   <div id="post-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal">
@@ -481,8 +518,8 @@
     </div>
   </div>
 
-  <script src="/static/i18n.js?v=20261223b"></script>
-  <script src="/static/app.js?v=20261223b"></script>
-  <script src="/static/mcs-repaginada.js?v=20261223b"></script>
+  <script src="/static/i18n.js?v=20261223c"></script>
+  <script src="/static/app.js?v=20261223c"></script>
+  <script src="/static/mcs-repaginada.js?v=20261223c"></script>
 </body>
 </html>

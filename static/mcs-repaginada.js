@@ -217,5 +217,91 @@
     });
   }
 
+  /* 7. PWA: Registro do Service Worker + Instalação em 1 Toque (Android/PC/iOS) */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+    });
+  }
+
+  let deferredInstallPrompt = null;
+  const installButtons = document.querySelectorAll("[data-pwa-install]");
+  const installSeps = document.querySelectorAll("[data-pwa-install-sep]");
+  const modalPwa = document.getElementById("modal-pwa-install");
+  const btnClosePwaModal = document.getElementById("btn-close-pwa-modal");
+  const stepIos = document.getElementById("pwa-step-ios");
+  const stepBrowser = document.getElementById("pwa-step-browser");
+
+  function isRunningStandalone() {
+    return (
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function hideInstallControls() {
+    installButtons.forEach((btn) => {
+      btn.hidden = true;
+      btn.style.display = "none";
+    });
+    installSeps.forEach((sep) => {
+      sep.hidden = true;
+      sep.style.display = "none";
+    });
+  }
+
+  if (isRunningStandalone()) {
+    hideInstallControls();
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    installButtons.forEach((btn) => btn.classList.add("is-native-ready"));
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    hideInstallControls();
+    if (modalPwa) modalPwa.hidden = true;
+  });
+
+  installButtons.forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        try {
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === "accepted") {
+            hideInstallControls();
+          }
+        } catch (err) {}
+        deferredInstallPrompt = null;
+        return;
+      }
+
+      if (modalPwa) {
+        const ua = navigator.userAgent || "";
+        const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        if (stepIos && stepBrowser) {
+          stepIos.style.order = isIOS ? "1" : "2";
+          stepBrowser.style.order = isIOS ? "2" : "1";
+        }
+        modalPwa.hidden = false;
+      }
+    });
+  });
+
+  if (modalPwa) {
+    if (btnClosePwaModal) {
+      btnClosePwaModal.addEventListener("click", () => {
+        modalPwa.hidden = true;
+      });
+    }
+    modalPwa.addEventListener("click", (e) => {
+      if (e.target === modalPwa) modalPwa.hidden = true;
+    });
+  }
+
   renderStitchThemeChips();
 })();

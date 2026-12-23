@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "MCS Zebras — SQM Brasil",
   "short_name": "MCS Zebras",
   "description": "Comunidade de acolhimento, guia acessível e troca de vivências para SQM (Sensibilidade Química Múltipla) e síndromes raras.",
@@ -9,23 +10,54 @@
   "lang": "pt-BR",
   "theme_color": "#2E6B36",
   "background_color": "#F8FAF3",
+  "categories": ["health", "medical", "social"],
   "icons": [
     {
       "src": "/static/icon-sqm-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/static/icon-sqm-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icon-sqm-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/static/icon-sqm.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Enviar Relato",
+      "short_name": "Relatar",
+      "description": "Compartilhar vivência sem cadastro",
+      "url": "/#compartilhar",
+      "icons": [{ "src": "/static/icon-sqm-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Guia SQM",
+      "short_name": "Guia SQM",
+      "description": "Entender sintomas, gatilhos e cuidados",
+      "url": "/#conheca",
+      "icons": [{ "src": "/static/icon-sqm-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Notícias & Guias",
+      "short_name": "Notícias",
+      "description": "Ver novidades e vídeos da comunidade",
+      "url": "/#noticias",
+      "icons": [{ "src": "/static/icon-sqm-192.png", "sizes": "192x192" }]
     }
   ]
 }

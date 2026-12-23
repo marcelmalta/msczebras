@@ -28,6 +28,13 @@ DirectoryIndex index.php
   </IfModule>
 </FilesMatch>
 
+<Files "sw.js">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache, must-revalidate"
+    Header set Service-Worker-Allowed "/"
+  </IfModule>
+</Files>
+
 <FilesMatch "\.(db|sqlite|sqlite3|py|md)$">
   <IfModule mod_authz_core.c>
     Require all denied
