@@ -1,0 +1,598 @@
+/* ==========================================================================
+   MCS Zebras — Repaginação Visual (Mobile 9:16 + Desktop 16:9)
+   Baseada nas telas aprovadas do Nano Banana 3, preservando 100% da lógica,
+   6 idiomas e Modo Conforto Visual (data-theme="dark") do projeto C:\SQM.
+   ========================================================================== */
+
+body.mcs-app-shell {
+  --sidebar-width: 262px;
+  --topbar-height: 68px;
+  --bottom-nav-height: 68px;
+  background-color: var(--bg-page);
+}
+
+.mcs-app-shell .tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   ESTRUTURA DESKTOP (SIDEBAR FIXA + CONTEÚDO PRINCIPAL)
+   ========================================================================== */
+.mcs-app-shell .app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.mcs-app-shell .app-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-width);
+  background-color: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 60;
+}
+
+.mcs-app-shell .sidebar-brand {
+  padding: 4px 8px 18px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.mcs-app-shell .sidebar-brand .brand-mark {
+  width: 40px;
+  height: 40px;
+}
+
+.mcs-app-shell .sidebar-brand .brand-text strong {
+  font-size: 1.08rem;
+}
+
+.mcs-app-shell .sidebar-brand .brand-text span {
+  font-size: 0.74rem;
+  line-height: 1.3;
+}
+
+.mcs-app-shell .sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.mcs-app-shell .sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  min-height: 44px;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.mcs-app-shell .sidebar-link:hover {
+  background-color: var(--bg-soft);
+  color: var(--text-main);
+}
+
+.mcs-app-shell .sidebar-link.is-active {
+  background-color: var(--sqm-pastel-bg);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.mcs-app-shell .sidebar-footer {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mcs-app-shell .sidebar-access-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.mcs-app-shell .sidebar-access-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: var(--sqm-pastel-bg);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mcs-app-shell .sidebar-access-card strong {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.mcs-app-shell .sidebar-access-card span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.mcs-app-shell .sidebar-insta {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--primary);
+  padding: 6px 10px;
+  border-radius: 10px;
+  transition: background-color 160ms ease;
+}
+
+.mcs-app-shell .sidebar-insta:hover {
+  background-color: var(--bg-soft);
+}
+
+/* ==========================================================================
+   COLUNA PRINCIPAL E TOPBAR UNIFICADA
+   ========================================================================== */
+.mcs-app-shell .app-main {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mcs-app-shell .app-topbar {
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.mcs-app-shell .app-topbar-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: var(--topbar-height);
+}
+
+.mcs-app-shell .topbar-brand-mobile {
+  display: none;
+}
+
+.mcs-app-shell .topbar-context-desktop {
+  min-width: 0;
+}
+
+.mcs-app-shell .topbar-crumb {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-subtle);
+  line-height: 1.25;
+}
+
+.mcs-app-shell .topbar-context-desktop strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mcs-app-shell .topbar-search-wrap {
+  flex: 1;
+  max-width: 360px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0 14px;
+  height: 40px;
+  color: var(--text-subtle);
+  box-shadow: var(--shadow-xs);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.mcs-app-shell .topbar-search-wrap:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(70, 150, 75, 0.14);
+}
+
+.mcs-app-shell .topbar-search-wrap input {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.87rem;
+  color: var(--text-main);
+  outline: none;
+}
+
+.mcs-app-shell .topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.mcs-app-shell .theme-pill {
+  width: auto;
+  height: 38px;
+  padding: 0 13px;
+  gap: 7px;
+  font-family: inherit;
+  font-size: 0.83rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   CONTEÚDO PRINCIPAL + HERO BOTÂNICO (MOBILE E DESKTOP)
+   ========================================================================== */
+.mcs-app-shell .app-content {
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 24px 28px 36px;
+}
+
+.mcs-app-shell .hero-botanical-section {
+  padding: 0 0 28px;
+  background: none;
+  overflow: visible;
+}
+
+.mcs-app-shell .hero-card-botanical {
+  position: relative;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  padding: 32px 34px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.mcs-app-shell .botanical-deco {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  width: 230px;
+  height: auto;
+  color: var(--primary);
+  pointer-events: none;
+}
+
+.mcs-app-shell .hero-card-body {
+  position: relative;
+  z-index: 1;
+  max-width: 780px;
+}
+
+.mcs-app-shell .hero-card-botanical .pill {
+  margin-bottom: 14px;
+}
+
+.mcs-app-shell .hero-card-botanical h1 {
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  line-height: 1.16;
+  margin-bottom: 12px;
+}
+
+.mcs-app-shell .hero-card-botanical .hero-lead {
+  font-size: 0.98rem;
+  margin-bottom: 14px;
+  line-height: 1.64;
+}
+
+.mcs-app-shell .hero-open-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.mcs-app-shell .hero-open-meta svg {
+  color: var(--primary);
+}
+
+.mcs-app-shell .hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* KPIs reais */
+.mcs-app-shell .kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.mcs-app-shell .kpi-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-xs);
+}
+
+.mcs-app-shell .kpi-card strong {
+  display: block;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-main);
+  line-height: 1.15;
+}
+
+.mcs-app-shell .kpi-card span {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Explorar por tema */
+.mcs-app-shell .quick-topics-block {
+  margin-bottom: 24px;
+}
+
+.mcs-app-shell .quick-topics-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.mcs-app-shell .quick-topics-head h2 {
+  font-size: 1.06rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--text-main);
+}
+
+.mcs-app-shell .quick-link-all {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.mcs-app-shell .quick-chips-row {
+  display: flex;
+  gap: 9px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.mcs-app-shell .quick-chips-row::-webkit-scrollbar {
+  display: none;
+}
+
+.mcs-app-shell .quick-chip {
+  flex-shrink: 0;
+  padding: 9px 16px;
+  min-height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.mcs-app-shell .quick-chip:hover {
+  border-color: var(--primary);
+}
+
+.mcs-app-shell .quick-chip.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  box-shadow: var(--shadow-glow);
+}
+
+/* Seções internas mais coesas */
+.mcs-app-shell .app-section {
+  padding: 28px 0;
+  scroll-margin-top: calc(var(--topbar-height) + 12px);
+}
+
+.mcs-app-shell #inicio,
+.mcs-app-shell #compartilhar {
+  scroll-margin-top: calc(var(--topbar-height) + 16px);
+}
+
+.mcs-app-shell .site-footer {
+  margin-top: 24px;
+}
+
+/* ==========================================================================
+   BARRA DE NAVEGAÇÃO INFERIOR FIXA (MOBILE < 1024px)
+   ========================================================================== */
+.mcs-app-shell .mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .mcs-app-shell .app-sidebar,
+  .mcs-app-shell .topbar-context-desktop,
+  .mcs-app-shell .topbar-search-wrap,
+  .mcs-app-shell .topbar-cta-desktop {
+    display: none;
+  }
+
+  .mcs-app-shell .app-main {
+    margin-left: 0;
+  }
+
+  .mcs-app-shell .topbar-brand-mobile {
+    display: inline-flex;
+    gap: 10px;
+  }
+
+  .mcs-app-shell .topbar-brand-mobile .brand-mark {
+    width: 38px;
+    height: 38px;
+  }
+
+  .mcs-app-shell .topbar-brand-mobile .brand-text strong {
+    font-size: 1.05rem;
+  }
+
+  .mcs-app-shell .topbar-brand-mobile .brand-text span {
+    display: none;
+  }
+
+  .mcs-app-shell .app-topbar-inner {
+    padding: 10px 16px;
+    min-height: 60px;
+  }
+
+  .mcs-app-shell .theme-pill {
+    padding: 0 11px;
+    min-height: 40px;
+  }
+
+  .mcs-app-shell .app-content {
+    padding: 16px 16px 28px;
+  }
+
+  .mcs-app-shell .hero-card-botanical {
+    padding: 22px 20px;
+    border-radius: 22px;
+  }
+
+  .mcs-app-shell .botanical-deco {
+    width: 150px;
+  }
+
+  .mcs-app-shell .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mcs-app-shell .hero-btn-main {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 14px;
+  }
+
+  .mcs-app-shell .hero-actions .btn-secondary {
+    min-height: 44px;
+    border-radius: 14px;
+  }
+
+  .mcs-app-shell .kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .mcs-app-shell .kpi-card {
+    padding: 14px 16px;
+  }
+
+  .mcs-app-shell .kpi-card strong {
+    font-size: 1.3rem;
+  }
+
+  .mcs-app-shell .bento-strip {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .mcs-app-shell .feed-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Barra inferior fixa com Safe Area e alvos >= 44px */
+  .mcs-app-shell .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -4px 20px rgba(24, 40, 27, 0.06);
+    padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .mcs-app-shell .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 48px;
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+    border-radius: 12px;
+    transition: color 160ms ease, background-color 160ms ease;
+  }
+
+  .mcs-app-shell .mobile-nav-item.is-active {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .mcs-app-shell .site-footer {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 430px) {
+  .mcs-app-shell .theme-pill-text {
+    display: none;
+  }
+
+  .mcs-app-shell .theme-pill {
+    width: 40px;
+    padding: 0;
+  }
+}
+
+[data-theme="dark"] .mcs-app-shell .mobile-bottom-nav {
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35);
+}

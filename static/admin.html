@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Moderação — MCS Zebras</title>
-  <link rel="stylesheet" href="/static/styles.css?v=20261212a" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261222a" />
 </head>
 <body>
   <header class="site-header">
@@ -96,6 +96,7 @@
           <button class="tab-btn" data-admin-tab="comments">Moderar Comentários</button>
           <button class="tab-btn" data-admin-tab="syndromes">Cadastrar Nova Síndrome Rara</button>
           <button class="tab-btn" data-admin-tab="gemini">✨ Tradução Gemini IA</button>
+          <button class="tab-btn" data-admin-tab="central">⚡ Central de Comando &amp; Redes</button>
         </div>
 
         <!-- Tab: Official News Feed Publisher -->
@@ -280,10 +281,24 @@
             </form>
           </div>
         </div>
+
+        <!-- Tab: Central de Comando & Redes -->
+        <div id="tab-central" style="display: none;">
+          <div class="hero-card" style="margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+            <div>
+              <h3 style="margin-bottom: 4px;">SQM Brand &amp; Product Command Center</h3>
+              <p style="font-size: 0.9rem; color: var(--text-muted);">
+                Simulador @sqmbrasil ↔ Site/App, Construtor PNG, Antes vs. Depois, Radar e Motor Diário Ultra — já autenticado com sua sessão de administrador.
+              </p>
+            </div>
+            <a href="/central" class="btn btn-primary btn-sm">Abrir em Tela Cheia (/central)</a>
+          </div>
+          <iframe id="central-iframe" title="SQM Brand &amp; Product Command Center" style="width:100%;height:78vh;min-height:640px;border:1px solid var(--border);border-radius:18px;background:var(--bg-page);"></iframe>
+        </div>
       </div>
     </div>
   </main>
 
-  <script src="/static/admin.js?v=20261212a"></script>
+  <script src="/static/admin.js?v=20261222a"></script>
 </body>
 </html>

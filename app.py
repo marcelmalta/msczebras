@@ -234,6 +234,10 @@ async def handle_admin_page(request: web.Request) -> web.FileResponse:
     return web.FileResponse(STATIC_DIR / "admin.html")
 
 
+async def handle_central_page(request: web.Request) -> web.FileResponse:
+    return web.FileResponse(STATIC_DIR / "central" / "index.html")
+
+
 async def api_list_syndromes(request: web.Request) -> web.Response:
     lang = normalize_lang(request.query.get("lang", "pt"))
     with get_connection() as conn:
@@ -1103,6 +1107,8 @@ def create_app() -> web.Application:
     app = web.Application()
     app.router.add_get("/", handle_index)
     app.router.add_get("/admin", handle_admin_page)
+    app.router.add_get("/central", handle_central_page)
+    app.router.add_get("/central/", handle_central_page)
 
     app.router.add_get("/api/syndromes", api_list_syndromes)
     app.router.add_get("/api/feed", api_list_feed)

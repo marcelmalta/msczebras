@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQM Brand &amp; Product Command Center</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#46964b" />
+  <link rel="icon" type="image/svg+xml" href="/static/icon-sqm.svg" />
+  <link rel="stylesheet" href="/static/central/style.css?v=20261222a" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("sqm_cmd_theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+            <path d="M7 9.5L22.5 25" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M13 6.5L25.5 19" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M6.5 17L15 25.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M18.5 13.5L23.5 8.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <strong>SQM Command Center</strong>
+          <span id="header-status">Aguardando 1ª auditoria • @sqmbrasil ↔ Site/App</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a href="/admin" class="btn btn-ghost btn-sm" style="text-decoration:none;">← Moderação</a>
+        <div class="streak-pill" title="Sequência diária no Motor Ultra">
+          <span class="dot-live" aria-hidden="true"></span>
+          <span>Ultra Streak: <strong id="header-streak">1</strong> dia(s)</span>
+        </div>
+        <button id="theme-toggle-btn" class="btn btn-soft btn-sm" type="button" aria-label="Alternar tema Light/Dark em toda a central">
+          <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <span id="theme-toggle-label">Modo Conforto Visual</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="tabs-bar" aria-label="Navegação principal do Command Center">
+      <div class="tabs-inner" role="tablist">
+        <button class="tab-trigger active" role="tab" aria-selected="true" data-tab="visao360" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="8" height="18" rx="2"/><rect x="14" y="3" width="8" height="18" rx="2"/></svg>
+          <span>Visão 360º</span>
+        </button>
+        <button class="tab-trigger" role="tab" aria-selected="false" data-tab="construtor" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          <span>Construtor PNG</span>
+        </button>
+        <button class="tab-trigger" role="tab" aria-selected="false" data-tab="remodelador" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><rect x="3" y="5" width="6" height="14" rx="1.5"/><rect x="15" y="5" width="6" height="14" rx="1.5"/></svg>
+          <span>Antes vs. Depois</span>
+        </button>
+        <button class="tab-trigger" role="tab" aria-selected="false" data-tab="radar" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="14" rx="1.5"/></svg>
+          <span>Radar &amp; Funil</span>
+        </button>
+        <button class="tab-trigger" role="tab" aria-selected="false" data-tab="ultra" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Motor Ultra &amp; Figma</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-main">
+    <!-- ==================== ABA 1: VISÃO 360º ==================== -->
+    <section id="tab-visao360" class="tab-panel active" role="tabpanel">
+      <div class="section-intro">
+        <div>
+          <span class="eyebrow">Ponte Omnichannel • Mesmos Design Tokens</span>
+          <h1>Visão 360º: Site/App ↔ Redes Sociais (@sqmbrasil)</h1>
+          <p>Teste lado a lado se o visitante reconhece a mesma marca ao sair do Instagram ou WhatsApp e abrir o Site/App SQM. Edite a bio, reordene a grade 3×3 e alterne o tema em ambos ao mesmo tempo.</p>
+        </div>
+        <div class="intro-actions">
+          <button id="sync-theme-btn" class="btn btn-primary" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>
+            Alternar Light / Dark em Ambos
+          </button>
+        </div>
+      </div>
+
+      <div id="channel-strip" class="channel-strip"></div>
+
+      <div class="grid-360">
+        <!-- Esquerda: Simulador Instagram @sqmbrasil -->
+        <article class="surface-card sim-column">
+          <div class="card-head">
+            <div>
+              <h2>Simulador Instagram <span class="mono">@sqmbrasil</span></h2>
+              <p class="muted">Bio editável ao vivo + grade 3×3 reordenável (arraste ou use as setas).</p>
+            </div>
+            <button id="reset-ig-btn" class="btn btn-ghost btn-sm" type="button">Restaurar</button>
+          </div>
+
+          <div class="phone-shell">
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="ig-header-bar">
+              <strong id="ig-handle-top">@sqmbrasil</strong>
+              <span class="ig-pill-sync">Tokens SQM</span>
+            </div>
+
+            <div class="ig-profile-top">
+              <div class="ig-avatar" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+                  <path d="M7 9.5L22.5 25" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                  <path d="M13 6.5L25.5 19" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                  <path d="M6.5 17L15 25.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                  <path d="M18.5 13.5L23.5 8.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="ig-stats">
+                <div><strong id="ig-stat-posts">84</strong><span>Posts</span></div>
+                <div><strong id="ig-stat-followers">4,8 mil</strong><span>Seguidores</span></div>
+                <div><strong id="ig-stat-following">112</strong><span>Seguindo</span></div>
+              </div>
+            </div>
+
+            <div class="ig-bio-block">
+              <input id="ig-name-input" class="ig-inline-name" type="text" aria-label="Nome do perfil Instagram" />
+              <textarea id="ig-bio-input" class="ig-inline-bio" rows="3" aria-label="Bio do perfil Instagram"></textarea>
+              <button id="ig-bio-link-btn" class="ig-link-btn" type="button" title="Simular clique do seguidor no link da bio">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <span id="ig-bio-link-label">sqmbrasil.org/?origem=ig_bio#conheca</span>
+              </button>
+            </div>
+
+            <div id="ig-highlights" class="ig-highlights"></div>
+
+            <div class="ig-grid-header">
+              <span>Grade 3×3 (arraste para testar harmonia)</span>
+            </div>
+            <div id="ig-grid" class="ig-grid"></div>
+          </div>
+        </article>
+
+        <!-- Direita: Simulador Site/App 390x844 + Card WhatsApp OG -->
+        <div class="right-360-stack">
+          <article class="surface-card sim-column">
+            <div class="card-head">
+              <div>
+                <h2>Preview Mobile Site/App SQM <span class="mono">390×844</span></h2>
+                <p class="muted">Simulação responsiva com Top Bar blur, rotas e <em>Bottom Sheet</em> nativo.</p>
+              </div>
+              <button id="open-sheet-demo-btn" class="btn btn-soft btn-sm" type="button">Testar Bottom Sheet</button>
+            </div>
+
+            <div id="site-route-toast" class="route-banner" hidden></div>
+
+            <div class="site-phone-wrap">
+              <div class="site-phone" id="site-phone">
+                <div class="phone-notch" aria-hidden="true"></div>
+                <div class="site-phone-topbar">
+                  <div class="mini-brand">
+                    <span class="mini-dot"></span>
+                    <strong>MCS Zebras</strong>
+                  </div>
+                  <div class="site-mini-actions">
+                    <span class="mini-chip">PT</span>
+                    <button id="mini-sheet-trigger" class="mini-icon-btn" type="button" title="Abrir menu/relato" aria-label="Abrir Bottom Sheet no preview">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="site-route-tabs" id="site-route-tabs">
+                  <button class="route-pill active" data-route="inicio" type="button">Início</button>
+                  <button class="route-pill" data-route="conheca" type="button">Conhecer SQM</button>
+                  <button class="route-pill" data-route="noticias" type="button">Notícias</button>
+                  <button class="route-pill" data-route="comunidade" type="button">Comunidade</button>
+                </div>
+
+                <div id="site-phone-body" class="site-phone-body"></div>
+
+                <!-- Bottom Sheet deslizante -->
+                <div id="site-bottom-sheet" class="sheet-backdrop" hidden>
+                  <div class="sheet-panel" role="dialog" aria-label="Leitura rápida em Bottom Sheet">
+                    <div class="sheet-handle" aria-hidden="true"></div>
+                    <div class="sheet-head">
+                      <span id="sheet-cat" class="badge-soft">Dicas e adaptações</span>
+                      <button id="close-sheet-demo-btn" class="btn-circle" type="button" aria-label="Fechar Bottom Sheet">✕</button>
+                    </div>
+                    <h4 id="sheet-title"></h4>
+                    <p id="sheet-meta" class="sheet-meta"></p>
+                    <p id="sheet-body" class="sheet-text"></p>
+                    <div class="sheet-actions">
+                      <button id="sheet-hug-btn" class="btn btn-primary btn-sm" type="button">Eu te entendo (<span id="sheet-hug-count">24</span>)</button>
+                      <button id="sheet-share-btn" class="btn btn-soft btn-sm" type="button">Copiar link WhatsApp</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="surface-card">
+            <div class="card-head">
+              <div>
+                <h3>Prévia de Compartilhamento WhatsApp (<span class="mono">og:image 1200×630</span>)</h3>
+                <p class="muted">Como o link do Site/App SQM aparece quando alguém compartilha no WhatsApp ou Direct.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" data-goto-tab="construtor" data-format="1200x630" type="button">Editar Banner OG</button>
+            </div>
+            <div class="wa-preview">
+              <div class="wa-bubble">
+                <div class="wa-og-card">
+                  <div class="wa-og-img">
+                    <img id="wa-og-img" src="/static/og-sqm-1200x630.png" alt="Banner Open Graph SQM Brasil" />
+                    <span class="wa-og-badge">1200 × 630 • OG</span>
+                  </div>
+                  <div class="wa-og-copy">
+                    <span id="wa-og-domain" class="wa-domain">sqmbrasil.org/?origem=whatsapp#conheca</span>
+                    <strong id="wa-og-title">SQM Brasil &amp; MCS Zebras — Guia Acessível e Comunidade</strong>
+                    <p id="wa-og-desc"></p>
+                  </div>
+                </div>
+                <span class="wa-time">11:50 ✓✓</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Painel de Saúde e Auditoria -->
+      <article class="surface-card health-panel">
+        <div class="card-head">
+          <div>
+            <h2>Painel de Saúde e Auditoria do Site/App SQM</h2>
+            <p class="muted" id="health-status-note">Diagnóstico inicial pré-auditoria. Rode <span class="mono">/auditar-ecossistema-sqm</span> para atualizar com dados reais.</p>
+          </div>
+          <div class="score-badge">
+            <span>Nota Geral</span>
+            <strong id="health-avg">6,3</strong>
+            <small>/ 10</small>
+          </div>
+        </div>
+        <div class="health-grid">
+          <div id="health-bars" class="health-bars"></div>
+          <div class="health-checklist-box">
+            <div class="checklist-head">
+              <h3>Checklist Prioritário de Melhorias</h3>
+              <span id="checklist-progress" class="badge-soft">0/8 concluídos</span>
+            </div>
+            <div id="health-checklist" class="checklist-list"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== ABA 2: CONSTRUTOR PNG ==================== -->
+    <section id="tab-construtor" class="tab-panel" role="tabpanel">
+      <div class="section-intro">
+        <div>
+          <span class="eyebrow">HTML5 Canvas Nativo • Exportação Sem Erro de CORS</span>
+          <h1>Construtor de Artes Omnichannel (Exportador PNG Real)</h1>
+          <p>Carregue fundos gerados no <strong>Nano Banana 3</strong>, escolha o formato oficial, ajuste os textos com tipografia nítida e baixe o PNG em alta resolução respeitando as <em>Safe Zones</em>.</p>
+        </div>
+        <div class="intro-actions">
+          <button id="download-png-btn" class="btn btn-primary" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Baixar PNG em Alta Resolução
+          </button>
+        </div>
+      </div>
+
+      <div class="builder-layout">
+        <aside class="surface-card builder-controls">
+          <div class="control-group">
+            <label for="builder-campaign-select">Carregar campanha demonstrativa</label>
+            <select id="builder-campaign-select" class="input"></select>
+          </div>
+
+          <div class="control-group">
+            <label>Formato oficial</label>
+            <div id="format-selector" class="segmented-grid">
+              <button class="seg-btn active" data-format="1080x1350" type="button">
+                <strong>4:5 Feed</strong>
+                <span>1080×1350</span>
+              </button>
+              <button class="seg-btn" data-format="1080x1920" type="button">
+                <strong>9:16 Reels</strong>
+                <span>1080×1920</span>
+              </button>
+              <button class="seg-btn" data-format="1200x630" type="button">
+                <strong>Hero / OG</strong>
+                <span>1200×630</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group" id="slide-selector-group">
+            <div class="row-between">
+              <label>Slides do Carrossel</label>
+              <button id="add-slide-btn" class="btn btn-ghost btn-sm" type="button">+ Novo Slide</button>
+            </div>
+            <div id="slide-pills" class="slide-pills"></div>
+          </div>
+
+          <div class="control-group">
+            <label>Layout editorial limpo</label>
+            <div id="layout-selector" class="segmented-2col">
+              <button class="seg-btn active" data-layout="capa" type="button">Capa Magnética</button>
+              <button class="seg-btn" data-layout="checklist" type="button">Checklist Nativo</button>
+              <button class="seg-btn" data-layout="split" type="button">Split Arte + Texto</button>
+              <button class="seg-btn" data-layout="citacao" type="button">Citação &amp; Ciência</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Variação dos Design Tokens</label>
+            <div id="tone-selector" class="segmented-3col">
+              <button class="seg-btn active" data-tone="light" type="button">Light Ar Puro</button>
+              <button class="seg-btn" data-tone="dark" type="button">Dark Conforto</button>
+              <button class="seg-btn" data-tone="green" type="button">Verde SQM</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="builder-image-input">Imagem de fundo local (<span class="mono">assets/gerados-ultra/</span>)</label>
+            <div class="file-row">
+              <input id="builder-image-input" class="input-file" type="file" accept="image/*" />
+              <button id="clear-image-btn" class="btn btn-ghost btn-sm" type="button">Remover</button>
+            </div>
+            <div class="range-row">
+              <span>Intensidade da imagem: <strong id="overlay-val">55%</strong></span>
+              <input id="builder-image-opacity" type="range" min="15" max="100" value="55" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="builder-tag">Selo / Categoria (Tag)</label>
+            <input id="builder-tag" class="input" type="text" maxlength="40" />
+          </div>
+          <div class="control-group">
+            <label for="builder-title">Título principal (gancho curto)</label>
+            <textarea id="builder-title" class="input" rows="2" maxlength="120"></textarea>
+          </div>
+          <div class="control-group">
+            <label for="builder-body">Texto de apoio (1 ideia por slide)</label>
+            <textarea id="builder-body" class="input" rows="3" maxlength="320"></textarea>
+          </div>
+          <div class="form-2col">
+            <div class="control-group">
+              <label for="builder-cta">Botão / CTA</label>
+              <input id="builder-cta" class="input" type="text" maxlength="40" />
+            </div>
+            <div class="control-group">
+              <label for="builder-handle">Assinatura</label>
+              <input id="builder-handle" class="input" type="text" maxlength="36" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label for="builder-route">Rota de destino no Site/App</label>
+            <input id="builder-route" class="input mono" type="text" maxlength="80" />
+          </div>
+
+          <label class="switch-row">
+            <input id="builder-safezones" type="checkbox" checked />
+            <span>Mostrar guias de <em>Safe Zones</em> na prévia (ocultas no PNG final)</span>
+          </label>
+        </aside>
+
+        <div class="surface-card builder-stage">
+          <div class="stage-meta">
+            <span id="canvas-dim-badge" class="badge-soft mono">1080 × 1350 px (4:5)</span>
+            <span class="muted">Prévia ao vivo • o arquivo baixado sai na resolução real exata</span>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="art-canvas" width="1080" height="1350"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 3: REMODELADOR ANTES VS DEPOIS ==================== -->
+    <section id="tab-remodelador" class="tab-panel" role="tabpanel">
+      <div class="section-intro">
+        <div>
+          <span class="eyebrow">Evolução Visual &amp; Copy</span>
+          <h1>Remodelador Antes vs. Depois (Site/App &amp; Posts Antigos)</h1>
+          <p>Compare o diagnóstico das falhas antigas com a versão reconstruída em padrão Ultra. Copie código pronto para o Site/App ou legenda + link de destino para as redes.</p>
+        </div>
+        <div id="remodel-filters" class="filter-pills">
+          <button class="pill-btn active" data-filter="all" type="button">Tudo</button>
+          <button class="pill-btn" data-filter="site" type="button">Telas do Site/App</button>
+          <button class="pill-btn" data-filter="redes" type="button">Posts das Redes</button>
+        </div>
+      </div>
+
+      <div id="remodel-list" class="remodel-list"></div>
+    </section>
+
+    <!-- ==================== ABA 4: RADAR & FUNIL ==================== -->
+    <section id="tab-radar" class="tab-panel" role="tabpanel">
+      <div class="section-intro">
+        <div>
+          <span class="eyebrow">Pautas Omnichannel Integradas</span>
+          <h1>Radar de Novidades &amp; Funil de Conteúdo</h1>
+          <p>Cada novidade gera conteúdo nas redes e aponta para uma página ou ação exata dentro do Site/App SQM. Avance os cartões pelo fluxo e abra o roteiro completo.</p>
+        </div>
+        <div class="intro-actions">
+          <select id="radar-channel-filter" class="input input-compact" aria-label="Filtrar pautas por canal">
+            <option value="all">Todos os canais</option>
+            <option value="Instagram">Instagram</option>
+            <option value="TikTok">TikTok</option>
+            <option value="YouTube Shorts">YouTube Shorts</option>
+            <option value="Facebook">Facebook</option>
+            <option value="WhatsApp">WhatsApp</option>
+          </select>
+          <button id="open-new-pauta-btn" class="btn btn-primary" type="button">+ Nova Pauta Rápida</button>
+        </div>
+      </div>
+
+      <div id="kanban-board" class="kanban-board"></div>
+    </section>
+
+    <!-- ==================== ABA 5: MOTOR ULTRA & FIGMA ==================== -->
+    <section id="tab-ultra" class="tab-panel" role="tabpanel">
+      <div class="section-intro">
+        <div>
+          <span class="eyebrow">Google AI Ultra + Ponte Figma MCP</span>
+          <h1>Motor Diário Google AI Ultra &amp; Comandos Antigravity</h1>
+          <p>Acompanhe suas cotas diárias (reset automático todo dia com contador de sequência), exporte seus Design Tokens para o Figma e monte os comandos <span class="mono">/</span> prontos para colar no Antigravity.</p>
+        </div>
+        <div class="intro-actions">
+          <span id="ultra-today-label" class="badge-soft mono">Hoje</span>
+          <button id="reset-ultra-today-btn" class="btn btn-ghost btn-sm" type="button">Resetar Hoje</button>
+        </div>
+      </div>
+
+      <div class="ultra-kpi-row">
+        <div class="surface-card kpi-card">
+          <span class="muted">Sequência Diária</span>
+          <strong class="kpi-value"><span id="ultra-streak-val">1</span> dia(s)</strong>
+          <small class="muted">Mantida quando você usa o Motor Ultra</small>
+        </div>
+        <div class="surface-card kpi-card">
+          <span class="muted">Omni Hoje (Vídeos / Loops)</span>
+          <strong class="kpi-value"><span id="omni-done-count">0</span> / 5</strong>
+          <div class="mini-bar"><div id="omni-progress-bar" class="mini-bar-fill"></div></div>
+        </div>
+        <div class="surface-card kpi-card">
+          <span class="muted">Nano Banana 3 Hoje</span>
+          <strong class="kpi-value"><span id="nano-done-count">0</span> / <span id="nano-goal-label">25</span></strong>
+          <small class="muted">Teto Ultra: até 1.000/dia</small>
+        </div>
+        <div class="surface-card kpi-card">
+          <span class="muted">Lyria 4 (Trilhas 30s)</span>
+          <strong class="kpi-value"><span id="lyria-done-count">0</span> / 2</strong>
+          <div class="mini-bar"><div id="lyria-progress-bar" class="mini-bar-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="ultra-grid">
+        <!-- Omni 5/5 -->
+        <article class="surface-card">
+          <div class="card-head">
+            <div>
+              <h2>Omni — 5 Slots Diários (Site/App + Redes)</h2>
+              <p class="muted" id="ultra-focus-text">Foco do dia</p>
+            </div>
+          </div>
+          <div id="omni-slots-list" class="stack-list"></div>
+        </article>
+
+        <!-- Nano Banana 3 + Lyria 4 + Gemini -->
+        <div class="stack-col">
+          <article class="surface-card">
+            <div class="card-head">
+              <div>
+                <h2>Nano Banana 3 (Meta Diária sobre 1.000/dia)</h2>
+                <p class="muted">Some rapidamente os lotes produzidos hoje e copie cada prompt limpo.</p>
+              </div>
+              <div class="nano-meta-edit">
+                <label for="nano-goal-input">Meta:</label>
+                <input id="nano-goal-input" class="input input-tiny" type="number" min="5" max="1000" step="5" value="25" />
+              </div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-track"><div id="nano-progress-bar" class="progress-fill"></div></div>
+              <div class="row-between">
+                <span id="nano-percent-label" class="muted">0% da meta diária</span>
+                <button id="nano-minus-btn" class="btn btn-ghost btn-sm" type="button">-1</button>
+              </div>
+            </div>
+            <div id="nano-lotes-grid" class="nano-lotes-grid"></div>
+          </article>
+
+          <article class="surface-card">
+            <div class="card-head">
+              <div>
+                <h2>Lyria 4 (Trilhas de 30s) &amp; Gemini 4 Carbon / Live</h2>
+                <p class="muted">Trilhas sem direitos autorais e checagens estratégicas rápidas.</p>
+              </div>
+            </div>
+            <div id="lyria-list" class="stack-list"></div>
+            <div class="divider"></div>
+            <h3 class="subhead">Checklist Gemini 4 Carbon / Live</h3>
+            <div id="gemini-checklist" class="checklist-list"></div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Ponte Figma MCP + Exportador Tokens -->
+      <article class="surface-card">
+        <div class="card-head">
+          <div>
+            <h2>Ponte Figma MCP &amp; Exportador de Design Tokens</h2>
+            <p class="muted">Os mesmos tokens alimentam o Site/App SQM, o Figma Variables e o Construtor PNG.</p>
+          </div>
+          <div class="btn-row">
+            <button id="copy-css-tokens-btn" class="btn btn-soft btn-sm" type="button">Copiar CSS :root</button>
+            <button id="copy-json-tokens-btn" class="btn btn-soft btn-sm" type="button">Copiar brand-tokens-figma.json</button>
+            <button id="download-json-tokens-btn" class="btn btn-primary btn-sm" type="button">Baixar JSON Figma</button>
+          </div>
+        </div>
+        <div id="tokens-swatch-grid" class="tokens-swatch-grid"></div>
+      </article>
+
+      <!-- Montador de Comandos Antigravity -->
+      <article class="surface-card">
+        <div class="card-head">
+          <div>
+            <h2>Montador de Comandos Antigravity (Skills <span class="mono">/</span>)</h2>
+            <p class="muted">Preencha os campos abaixo e copie com 1 clique o comando exato para rodar no chat.</p>
+          </div>
+        </div>
+        <div class="builder-cmd-inputs">
+          <div class="control-group">
+            <label for="cmd-site-input">Pasta (@pasta) ou URL do Site/App SQM</label>
+            <input id="cmd-site-input" class="input mono" type="text" value="@c:\Sqm" />
+          </div>
+          <div class="control-group">
+            <label for="cmd-social-input">Perfil Social Principal</label>
+            <input id="cmd-social-input" class="input mono" type="text" value="https://www.instagram.com/sqmbrasil/" />
+          </div>
+          <div class="control-group">
+            <label for="cmd-figma-input">Link do Frame no Figma (opcional)</label>
+            <input id="cmd-figma-input" class="input mono" type="text" placeholder="https://www.figma.com/design/..." />
+          </div>
+          <div class="control-group">
+            <label for="cmd-focus-input">Tema ou Foco Extra (opcional)</label>
+            <input id="cmd-focus-input" class="input" type="text" placeholder="Ex.: Bottom Sheet no mobile ou direitos em clínicas" />
+          </div>
+        </div>
+        <div id="commands-grid" class="commands-grid"></div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Modal / Drawer de Roteiro da Pauta -->
+  <div id="pauta-modal" class="app-modal-backdrop" hidden>
+    <div class="app-modal" role="dialog" aria-modal="true" aria-labelledby="pauta-modal-title">
+      <div class="modal-head">
+        <div>
+          <span id="pauta-modal-cat" class="badge-soft">Categoria</span>
+          <h2 id="pauta-modal-title">Título da campanha</h2>
+        </div>
+        <button id="close-pauta-modal-btn" class="btn-circle" type="button" aria-label="Fechar janela">✕</button>
+      </div>
+      <div id="pauta-modal-content" class="modal-body-scroll"></div>
+    </div>
+  </div>
+
+  <!-- Modal Nova Pauta Rápida -->
+  <div id="new-pauta-modal" class="app-modal-backdrop" hidden>
+    <div class="app-modal app-modal-sm" role="dialog" aria-modal="true" aria-labelledby="new-pauta-title">
+      <div class="modal-head">
+        <h2 id="new-pauta-title">Nova Pauta Rápida</h2>
+        <button id="close-new-pauta-btn" class="btn-circle" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <form id="new-pauta-form" class="stack-form">
+        <div class="control-group">
+          <label for="np-titulo">Título da pauta / gancho</label>
+          <input id="np-titulo" class="input" type="text" required maxlength="120" placeholder="Ex.: Guia rápido para levar em consultas médicas" />
+        </div>
+        <div class="control-group">
+          <label for="np-categoria">Categoria</label>
+          <input id="np-categoria" class="input" type="text" value="Conscientização" maxlength="40" />
+        </div>
+        <div class="control-group">
+          <label for="np-destino">Rota de destino no Site/App SQM</label>
+          <input id="np-destino" class="input mono" type="text" value="/?rota=guia-sqm#conheca" required />
+        </div>
+        <div class="control-group">
+          <label for="np-acao">O que destacar no Site/App SQM</label>
+          <textarea id="np-acao" class="input" rows="2" placeholder="Ex.: Publicar resumo e botão de compartilhar no WhatsApp"></textarea>
+        </div>
+        <div class="btn-row end">
+          <button id="cancel-new-pauta-btn" class="btn btn-ghost" type="button">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Adicionar ao Funil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/central/dados/ecossistema.js?v=20261222a"></script>
+  <script src="/static/central/dados/conteudos.js?v=20261222a"></script>
+  <script src="/static/central/app.js?v=20261222a"></script>
+  <script src="/static/central/central-auth.js?v=20261222a"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "name": "MCS Zebras — SQM Brasil",
+  "short_name": "MCS Zebras",
+  "description": "Comunidade de acolhimento, guia acessível e troca de vivências para SQM (Sensibilidade Química Múltipla) e síndromes raras.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "lang": "pt-BR",
+  "theme_color": "#46964b",
+  "background_color": "#f6f9f3",
+  "icons": [
+    {
+      "src": "/static/icon-sqm-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icon-sqm-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icon-sqm.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

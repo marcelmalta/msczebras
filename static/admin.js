@@ -364,6 +364,16 @@ document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
     if (geminiTab) {
       geminiTab.style.display = tab === "gemini" ? "block" : "none";
     }
+    const centralTab = document.getElementById("tab-central");
+    if (centralTab) {
+      centralTab.style.display = tab === "central" ? "block" : "none";
+      if (tab === "central") {
+        const frame = document.getElementById("central-iframe");
+        if (frame && !frame.getAttribute("src")) {
+          frame.setAttribute("src", "/central");
+        }
+      }
+    }
   });
 });
 

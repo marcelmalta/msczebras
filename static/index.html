@@ -2,9 +2,51 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>MCS Zebras — Comunidade de Acolhimento para SQM e Doenças Raras</title>
-  <link rel="stylesheet" href="/static/styles.css?v=20261212a" />
+  <meta name="description" content="Entenda a SQM / MCS (Sensibilidade Química Múltipla) em linguagem simples, leia dicas de rotina sem fragrância e compartilhe vivências sem precisar criar conta." />
+  <meta name="keywords" content="SQM, MCS, Sensibilidade Química Múltipla, Síndrome Química Múltipla, MCS Zebras, doenças raras, sem fragrância, @sqmbrasil" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#46964b" />
+  <link rel="manifest" href="/static/manifest.json?v=20261222b" />
+  <link rel="icon" type="image/svg+xml" href="/static/icon-sqm.svg" />
+  <link rel="apple-touch-icon" href="/static/icon-sqm-192.png" />
+
+  <!-- Open Graph / WhatsApp / Instagram Direct -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="MCS Zebras • SQM Brasil" />
+  <meta property="og:title" content="SQM Brasil &amp; MCS Zebras — Guia Acessível e Comunidade" />
+  <meta property="og:description" content="Entenda a Sensibilidade Química Múltipla em 2 minutos, veja dicas sem fragrância e participe da roda de conversa sem cadastro." />
+  <meta property="og:image" content="/static/og-sqm-1200x630.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SQM Brasil &amp; MCS Zebras — Guia Acessível e Comunidade" />
+  <meta name="twitter:description" content="Informação simples sobre SQM/MCS, dicas de casa segura e acolhimento sem burocracia." />
+  <meta name="twitter:image" content="/static/og-sqm-1200x630.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "MCS Zebras — SQM Brasil",
+        "description": "Comunidade de acolhimento e informação acessível sobre Sensibilidade Química Múltipla (SQM/MCS) e síndromes raras.",
+        "sameAs": ["https://www.instagram.com/sqmbrasil/"]
+      },
+      {
+        "@type": "WebSite",
+        "name": "MCS Zebras — Portal SQM",
+        "inLanguage": "pt-BR"
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/static/styles.css?v=20261222b" />
+  <link rel="stylesheet" href="/static/mcs-repaginada.css?v=20261222b" />
   <script>
     (function() {
       const savedTheme = localStorage.getItem("mcs_zebras_theme");
@@ -14,12 +56,13 @@
     })();
   </script>
 </head>
-<body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="/" class="brand">
+<body class="mcs-app-shell">
+  <div class="app-layout">
+    <!-- Barra Lateral Desktop (16:9) -->
+    <aside class="app-sidebar" aria-label="Navegação principal">
+      <a href="#inicio" class="brand sidebar-brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M7 9.5L22.5 25" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
             <path d="M13 6.5L25.5 19" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
             <path d="M6.5 17L15 25.5" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
@@ -28,263 +71,458 @@
         </div>
         <div class="brand-text">
           <strong>MCS Zebras</strong>
-          <span data-i18n="brand_sub">SQM (Multiple Chemical Sensitivity) & Síndromes Raras</span>
+          <span data-i18n="brand_sub">SQM &amp; Síndromes Raras</span>
         </div>
       </a>
 
-      <nav class="nav-links">
-        <a href="#noticias" class="nav-link" data-i18n="nav_feed">Notícias</a>
-        <a href="#conheca" class="nav-link" data-i18n="nav_guide">Conhecer a SQM</a>
-        <a href="#comunidade" class="nav-link" data-i18n="nav_forum">Roda de Conversa</a>
-
-        <div class="lang-switcher" title="Idioma / Language">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="2" y1="12" x2="22" y2="12"></line>
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+      <nav class="sidebar-nav">
+        <a href="#inicio" class="sidebar-link is-active" data-nav-target="inicio">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
           </svg>
-          <select id="lang-select" class="lang-select" aria-label="Selecionar idioma">
-            <option value="pt">Português</option>
-            <option value="en">English</option>
-            <option value="es">Español</option>
-            <option value="fr">Français</option>
-            <option value="de">Deutsch</option>
-            <option value="it">Italiano</option>
-          </select>
-        </div>
-
-        <button id="theme-toggle" class="theme-toggle" type="button" title="Alternar modo conforto visual (claro/escuro)" aria-label="Alternar modo conforto visual">
-          <svg id="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          <span>Início</span>
+        </a>
+        <a href="#noticias" class="sidebar-link" data-nav-target="noticias">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
+            <path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>
           </svg>
-          <svg id="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-            <circle cx="12" cy="12" r="5"></circle>
-            <line x1="12" y1="1" x2="12" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="23"></line>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-            <line x1="1" y1="12" x2="3" y2="12"></line>
-            <line x1="21" y1="12" x2="23" y2="12"></line>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          <span data-i18n="nav_feed">Notícias</span>
+        </a>
+        <a href="#conheca" class="sidebar-link" data-nav-target="conheca">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            <path d="M12 8.5c-.8-.9-2.2-.8-2.8.1-.5.8-.3 1.9.4 2.6L12 13.5l2.4-2.3c.7-.7.9-1.8.4-2.6-.6-.9-2-1-2.8-.1z"/>
           </svg>
-        </button>
-
-        <a href="#compartilhar" class="btn btn-primary btn-sm">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
+          <span data-i18n="nav_guide">Conhecer a SQM</span>
+        </a>
+        <a href="#comunidade" class="sidebar-link" data-nav-target="comunidade">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span data-i18n="nav_forum">Roda de Conversa</span>
+        </a>
+        <a href="#compartilhar" class="sidebar-link" data-nav-target="compartilhar">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="16"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
           </svg>
           <span data-i18n="nav_send">Enviar Relato</span>
         </a>
       </nav>
-    </div>
-  </header>
 
-  <section class="hero">
-    <div class="container">
-      <div class="hero-top">
-        <span class="pill">
-          <span class="pill-dot" aria-hidden="true"></span>
-          <span data-i18n="hero_pill">Cada listra é única — você não está só</span>
-        </span>
-        <h1 data-i18n-html="hero_title_html">
-          <span>MCS Zebras</span>: um ponto de encontro <span class="text-highlight">acolhedor</span> para pessoas raras
-        </h1>
-        <p class="hero-lead" data-i18n-html="hero_lead_html">
-          Na medicina, as <strong>zebras</strong> simbolizam as condições raras e muitas vezes invisíveis.
-          Criamos o <strong>MCS Zebras</strong> a partir da <strong>SQM / MCS (Sensibilidade Química Múltipla)</strong>
-          para reunir pessoas do Brasil e do mundo que convivem com síndromes raras — com informação clara e um mural aberto para trocar vivências do dia a dia, sem precisar criar conta.
-        </p>
-        <div class="hero-actions">
-          <a href="#comunidade" class="btn btn-primary">
-            <span data-i18n="hero_cta_primary">Ver relatos da comunidade</span>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-          </a>
-          <a href="#conheca" class="btn btn-secondary" data-i18n="hero_cta_secondary">
-            Entender o que é a SQM
-          </a>
-        </div>
-      </div>
-
-      <div class="bento-strip">
-        <div class="bento-card">
-          <div class="bento-icon" aria-hidden="true">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 20h9"></path>
-              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+      <div class="sidebar-footer">
+        <div class="sidebar-access-card">
+          <div class="sidebar-access-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <polyline points="9 12 11 14 15 10"/>
             </svg>
           </div>
-          <h3 data-i18n="bento_1_title">Sem burocracia de cadastro</h3>
-          <p data-i18n="bento_1_desc">Participe livremente usando seu nome, apelido ou como anônimo(a), respeitando sua privacidade e energia.</p>
-        </div>
-
-        <div class="bento-card">
-          <div class="bento-icon" aria-hidden="true">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              <polyline points="9 12 11 14 15 10"></polyline>
-            </svg>
-          </div>
-          <h3 data-i18n="bento_2_title">Ambiente seguro e moderado</h3>
-          <p data-i18n="bento_2_desc">Todas as postagens e comentários contam com revisão da moderação para manter o espaço livre de julgamentos.</p>
-        </div>
-
-        <div class="bento-card">
-          <div class="bento-icon" aria-hidden="true">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-            </svg>
-          </div>
-          <h3 data-i18n="bento_3_title">Comunidade global de síndromes raras</h3>
-          <p data-i18n="bento_3_desc">Começamos pela SQM / MCS e acolhemos toda a comunidade de condições raras com tradução médica via IA.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="noticias" class="section">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <h2 data-i18n="feed_title">Notícias e Conteúdos Oficiais</h2>
-          <p data-i18n="feed_sub">Acompanhe novidades, vídeos, dicas práticas e campanhas publicadas pela coordenação do MCS Zebras.</p>
-        </div>
-      </div>
-
-      <div id="feed-chips" class="feed-chips">
-        <button class="tab-btn active" data-feed-cat="all" data-i18n="feed_all">Tudo</button>
-        <button class="tab-btn" data-feed-cat="Notícia" data-feed-cat-label="Notícia">Notícia</button>
-        <button class="tab-btn" data-feed-cat="Conscientização" data-feed-cat-label="Conscientização">Conscientização</button>
-        <button class="tab-btn" data-feed-cat="Dica Prática" data-feed-cat-label="Dica Prática">Dica Prática</button>
-        <button class="tab-btn" data-feed-cat="Evento" data-feed-cat-label="Evento">Evento</button>
-        <button class="tab-btn" data-feed-cat="Pesquisa" data-feed-cat-label="Pesquisa">Pesquisa</button>
-      </div>
-
-      <div id="feed-grid" class="feed-grid">
-        <div class="skeleton-card">
-          <div class="skeleton-line" style="width: 45%;"></div>
-          <div class="skeleton-line" style="width: 100%; height: 190px; border-radius: 14px;"></div>
-          <div class="skeleton-line" style="width: 85%;"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="conheca" class="section">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <h2 data-i18n="guide_title">Conheça a SQM e outras condições raras</h2>
-          <p data-i18n="guide_sub">Informação em linguagem simples para quem está descobrindo os sintomas ou quer explicar a síndrome para familiares.</p>
-        </div>
-      </div>
-
-      <div id="syndrome-tabs" class="syndrome-tabs"></div>
-      <div id="syndrome-detail" class="syndrome-panel">
-        <div class="skeleton-line" style="width: 40%; height: 22px;"></div>
-        <div class="skeleton-line" style="width: 90%;"></div>
-        <div class="skeleton-line" style="width: 75%;"></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="comunidade" class="section">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <h2 data-i18n="forum_title">Roda de Conversa e Relatos</h2>
-          <p data-i18n="forum_sub">Leia histórias reais do cotidiano, envie um gesto de acolhimento e deixe seu comentário.</p>
-        </div>
-      </div>
-
-      <div class="forum-layout">
-        <div>
-          <div class="filter-bar">
-            <select id="filter-syndrome" class="select" aria-label="Filtrar por síndrome">
-              <option value="all">Todas as síndromes</option>
-            </select>
-            <select id="filter-category" class="select" aria-label="Filtrar por tema">
-              <option value="all" data-cat-all="1">Todos os temas</option>
-              <option value="Meu dia a dia">Meu dia a dia</option>
-              <option value="Descoberta e sintomas">Descoberta e sintomas</option>
-              <option value="Dicas e adaptações">Dicas e adaptações</option>
-              <option value="Desabafo e acolhimento">Desabafo e acolhimento</option>
-            </select>
-            <input id="filter-search" type="search" class="input" data-i18n-placeholder="search_placeholder" placeholder="Buscar relatos ou palavras..." />
-          </div>
-
-          <div id="posts-list" class="posts-list">
-            <div class="skeleton-card">
-              <div class="skeleton-line" style="width: 35%;"></div>
-              <div class="skeleton-line" style="width: 68%; height: 20px;"></div>
-              <div class="skeleton-line" style="width: 92%;"></div>
-              <div class="skeleton-line" style="width: 80%;"></div>
-            </div>
-          </div>
-        </div>
-
-        <aside id="compartilhar" class="compose-card">
-          <span class="compose-badge">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
+          <div>
+            <strong>Acesso aberto</strong>
             <span data-i18n="compose_badge">Sem cadastro • Espaço moderado</span>
-          </span>
-          <h3 data-i18n="compose_title">Compartilhar vivência</h3>
-          <p class="compose-note" data-i18n="compose_note">
-            Não é preciso criar perfil. Seu relato é revisado pela moderação antes de aparecer no mural para garantir um ambiente respeitoso.
-          </p>
+          </div>
+        </div>
+        <a href="https://www.instagram.com/sqmbrasil/" target="_blank" rel="noopener" class="sidebar-insta">
+          Instagram @sqmbrasil ↗
+        </a>
+      </div>
+    </aside>
 
-          <div id="post-feedback"></div>
-
-          <form id="post-form">
-            <div class="form-group">
-              <label for="post-author" data-i18n="label_author">Seu nome ou apelido (opcional)</label>
-              <input id="post-author" class="input" type="text" maxlength="60" data-i18n-placeholder="placeholder_author" placeholder="Deixe em branco para Anônimo(a)" />
+    <!-- Coluna Principal (Desktop + Mobile) -->
+    <div class="app-main">
+      <!-- Topbar Unificada (Mobile 9:16 + Desktop 16:9) -->
+      <header class="site-header app-topbar">
+        <div class="app-topbar-inner">
+          <a href="#inicio" class="brand topbar-brand-mobile">
+            <div class="brand-mark" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M7 9.5L22.5 25" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M13 6.5L25.5 19" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M6.5 17L15 25.5" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M18.5 13.5L23.5 8.5" stroke="white" stroke-width="2.6" stroke-linecap="round"/>
+              </svg>
             </div>
-
-            <div class="form-group">
-              <label for="post-syndrome" data-i18n="label_syndrome">Síndrome / Condição</label>
-              <select id="post-syndrome" class="select" required></select>
+            <div class="brand-text">
+              <strong>MCS Zebras</strong>
+              <span data-i18n="brand_sub">SQM (Multiple Chemical Sensitivity) &amp; Síndromes Raras</span>
             </div>
+          </a>
 
-            <div class="form-group">
-              <label for="post-category" data-i18n="label_category">Tema da conversa</label>
-              <select id="post-category" class="select" required>
-                <option value="Meu dia a dia">Meu dia a dia</option>
-                <option value="Descoberta e sintomas">Descoberta e sintomas</option>
-                <option value="Dicas e adaptações">Dicas e adaptações</option>
-                <option value="Desabafo e acolhimento">Desabafo e acolhimento</option>
+          <div class="topbar-context-desktop">
+            <span class="topbar-crumb">Comunidade / <span id="topbar-active-label">Início</span></span>
+            <strong>Bem-vindo(a) à comunidade MCS Zebras</strong>
+          </div>
+
+          <div class="topbar-search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input id="topbar-search" type="search" placeholder="Buscar relatos, guias, condições..." aria-label="Buscar relatos e guias" />
+          </div>
+
+          <div class="topbar-controls">
+            <div class="lang-switcher" title="Idioma / Language">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              <select id="lang-select" class="lang-select" aria-label="Selecionar idioma">
+                <option value="pt">PT</option>
+                <option value="en">EN</option>
+                <option value="es">ES</option>
+                <option value="fr">FR</option>
+                <option value="de">DE</option>
+                <option value="it">IT</option>
               </select>
             </div>
 
-            <div class="form-group">
-              <label for="post-title" data-i18n="label_title">Título do relato</label>
-              <input id="post-title" class="input" type="text" maxlength="140" required data-i18n-placeholder="placeholder_title" placeholder="Ex.: Como adaptei minha casa contra cheiros fortes" />
-            </div>
-
-            <div class="form-group">
-              <label for="post-content" data-i18n="label_content">Sua mensagem</label>
-              <textarea id="post-content" class="textarea" rows="5" maxlength="4000" required data-i18n-placeholder="placeholder_content" placeholder="Conte um pouco do seu dia a dia, dúvida ou dica..."></textarea>
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="width: 100%;" data-i18n="submit_post">
-              Enviar relato para o mural
+            <button id="theme-toggle" class="theme-toggle theme-pill" type="button" title="Alternar modo conforto visual (claro/escuro)" aria-label="Alternar modo conforto visual">
+              <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+              <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+              <span class="theme-pill-text">Conforto visual</span>
             </button>
-          </form>
-        </aside>
-      </div>
-    </div>
-  </section>
 
-  <!-- Modal de leitura e comentários -->
+            <a href="#compartilhar" class="btn btn-primary btn-sm topbar-cta-desktop">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span data-i18n="nav_send">Enviar Relato</span>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- SEÇÃO 1: INÍCIO / HERO BOTÂNICO -->
+        <section id="inicio" class="hero hero-botanical-section">
+          <div class="hero-card-botanical">
+            <svg class="botanical-deco" viewBox="0 0 220 180" fill="none" aria-hidden="true">
+              <path d="M210 10C170 28 148 64 134 114" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+              <path d="M180 28C164 14 140 16 128 32C146 42 168 42 180 28Z" fill="currentColor" opacity="0.22"/>
+              <path d="M162 56C142 46 118 52 108 72C128 78 150 72 162 56Z" fill="currentColor" opacity="0.18"/>
+              <path d="M196 58C184 74 186 98 202 110C212 92 210 70 196 58Z" fill="currentColor" opacity="0.22"/>
+              <path d="M150 88C130 82 110 92 104 112C124 114 142 104 150 88Z" fill="currentColor" opacity="0.14"/>
+              <path d="M182 96C166 110 166 132 180 146C194 130 194 108 182 96Z" fill="currentColor" opacity="0.16"/>
+            </svg>
+
+            <div class="hero-card-body">
+              <span class="pill">
+                <span class="pill-dot" aria-hidden="true"></span>
+                <span data-i18n="hero_pill">Cada listra é única — você não está só</span>
+              </span>
+              <h1 data-i18n-html="hero_title_html">
+                <span>MCS Zebras</span>: um ponto de encontro <span class="text-highlight">acolhedor</span> para pessoas raras
+              </h1>
+              <p class="hero-lead" data-i18n-html="hero_lead_html">
+                Na medicina, as <strong>zebras</strong> simbolizam as condições raras e muitas vezes invisíveis.
+                Criamos o <strong>MCS Zebras</strong> a partir da <strong>SQM / MCS (Sensibilidade Química Múltipla)</strong>
+                para reunir pessoas do Brasil e do mundo que convivem com síndromes raras — com informação clara e um mural aberto para trocar vivências do dia a dia, sem precisar criar conta.
+              </p>
+
+              <div class="hero-open-meta">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <polyline points="9 12 11 14 15 10"/>
+                </svg>
+                <span data-i18n="compose_badge">Sem cadastro • Espaço moderado</span>
+              </div>
+
+              <div class="hero-actions">
+                <a href="#compartilhar" class="btn btn-primary hero-btn-main">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span data-i18n="nav_send">Enviar Relato</span>
+                </a>
+                <a href="#comunidade" class="btn btn-secondary">
+                  <span data-i18n="hero_cta_primary">Ver relatos da comunidade</span>
+                </a>
+                <a href="#conheca" class="btn btn-secondary hero-btn-guide" data-i18n="hero_cta_secondary">
+                  Entender o que é a SQM
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPIs Reais (alimentados pela API do banco local) -->
+          <div class="kpi-strip" aria-label="Resumo vivo da comunidade">
+            <div class="kpi-card">
+              <strong id="kpi-posts" class="tabular">—</strong>
+              <span>Relatos publicados</span>
+            </div>
+            <div class="kpi-card">
+              <strong id="kpi-hugs" class="tabular">—</strong>
+              <span>Apoios recebidos</span>
+            </div>
+            <div class="kpi-card">
+              <strong id="kpi-guides" class="tabular">—</strong>
+              <span>Guias disponíveis</span>
+            </div>
+            <div class="kpi-card">
+              <strong id="kpi-news" class="tabular">—</strong>
+              <span>Notícias oficiais</span>
+            </div>
+          </div>
+
+          <!-- Explorar por tema (alinhado ao Mobile Tela 1 e Desktop Tela 1) -->
+          <div class="quick-topics-block">
+            <div class="quick-topics-head">
+              <h2>Explorar por tema</h2>
+              <a href="#conheca" class="quick-link-all">Ver guias ›</a>
+            </div>
+            <div id="quick-syndrome-chips" class="quick-chips-row"></div>
+          </div>
+
+          <!-- 3 Pilares Originais -->
+          <div class="bento-strip">
+            <div class="bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+              </div>
+              <h3 data-i18n="bento_1_title">Sem burocracia de cadastro</h3>
+              <p data-i18n="bento_1_desc">Participe livremente usando seu nome, apelido ou como anônimo(a), respeitando sua privacidade e energia.</p>
+            </div>
+
+            <div class="bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <polyline points="9 12 11 14 15 10"></polyline>
+                </svg>
+              </div>
+              <h3 data-i18n="bento_2_title">Ambiente seguro e moderado</h3>
+              <p data-i18n="bento_2_desc">Todas as postagens e comentários contam com revisão da moderação para manter o espaço livre de julgamentos.</p>
+            </div>
+
+            <div class="bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </div>
+              <h3 data-i18n="bento_3_title">Comunidade global de síndromes raras</h3>
+              <p data-i18n="bento_3_desc">Começamos pela SQM / MCS e acolhemos toda a comunidade de condições raras com tradução médica via IA.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEÇÃO 2: NOTÍCIAS E CONTEÚDOS OFICIAIS -->
+        <section id="noticias" class="section app-section">
+          <div class="section-header">
+            <div>
+              <h2 data-i18n="feed_title">Notícias e Conteúdos Oficiais</h2>
+              <p data-i18n="feed_sub">Acompanhe novidades, vídeos, dicas práticas e campanhas publicadas pela coordenação do MCS Zebras.</p>
+            </div>
+          </div>
+
+          <div id="feed-chips" class="feed-chips">
+            <button class="tab-btn active" data-feed-cat="all" data-i18n="feed_all">Tudo</button>
+            <button class="tab-btn" data-feed-cat="Notícia" data-feed-cat-label="Notícia">Notícia</button>
+            <button class="tab-btn" data-feed-cat="Conscientização" data-feed-cat-label="Conscientização">Conscientização</button>
+            <button class="tab-btn" data-feed-cat="Dica Prática" data-feed-cat-label="Dica Prática">Dica Prática</button>
+            <button class="tab-btn" data-feed-cat="Evento" data-feed-cat-label="Evento">Evento</button>
+            <button class="tab-btn" data-feed-cat="Pesquisa" data-feed-cat-label="Pesquisa">Pesquisa</button>
+          </div>
+
+          <div id="feed-grid" class="feed-grid">
+            <div class="skeleton-card">
+              <div class="skeleton-line" style="width: 45%;"></div>
+              <div class="skeleton-line" style="width: 100%; height: 190px; border-radius: 14px;"></div>
+              <div class="skeleton-line" style="width: 85%;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEÇÃO 3: CONHEÇA A SQM / GUIAS -->
+        <section id="conheca" class="section app-section">
+          <div class="section-header">
+            <div>
+              <h2 data-i18n="guide_title">Conheça a SQM e outras condições raras</h2>
+              <p data-i18n="guide_sub">Informação em linguagem simples para quem está descobrindo os sintomas ou quer explicar a síndrome para familiares.</p>
+            </div>
+            <button id="guide-share-btn" class="btn btn-secondary btn-sm" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              </svg>
+              <span>Compartilhar guia no WhatsApp</span>
+            </button>
+          </div>
+
+          <div id="syndrome-tabs" class="syndrome-tabs"></div>
+          <div id="syndrome-detail" class="syndrome-panel">
+            <div class="skeleton-line" style="width: 40%; height: 22px;"></div>
+            <div class="skeleton-line" style="width: 90%;"></div>
+            <div class="skeleton-line" style="width: 75%;"></div>
+          </div>
+        </section>
+
+        <!-- SEÇÃO 4 & 5: RODA DE CONVERSA + COMPARTILHAR VIVÊNCIA -->
+        <section id="comunidade" class="section app-section">
+          <div class="section-header">
+            <div>
+              <h2 data-i18n="forum_title">Roda de Conversa e Relatos</h2>
+              <p data-i18n="forum_sub">Leia histórias reais do cotidiano, envie um gesto de acolhimento e deixe seu comentário.</p>
+            </div>
+          </div>
+
+          <div class="forum-layout">
+            <div>
+              <div class="filter-bar">
+                <select id="filter-syndrome" class="select" aria-label="Filtrar por síndrome">
+                  <option value="all">Todas as síndromes</option>
+                </select>
+                <select id="filter-category" class="select" aria-label="Filtrar por tema">
+                  <option value="all" data-cat-all="1">Todos os temas</option>
+                  <option value="Meu dia a dia">Meu dia a dia</option>
+                  <option value="Descoberta e sintomas">Descoberta e sintomas</option>
+                  <option value="Dicas e adaptações">Dicas e adaptações</option>
+                  <option value="Desabafo e acolhimento">Desabafo e acolhimento</option>
+                </select>
+                <input id="filter-search" type="search" class="input" data-i18n-placeholder="search_placeholder" placeholder="Buscar relatos ou palavras..." />
+              </div>
+
+              <div id="posts-list" class="posts-list">
+                <div class="skeleton-card">
+                  <div class="skeleton-line" style="width: 35%;"></div>
+                  <div class="skeleton-line" style="width: 68%; height: 20px;"></div>
+                  <div class="skeleton-line" style="width: 92%;"></div>
+                  <div class="skeleton-line" style="width: 80%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <aside id="compartilhar" class="compose-card">
+              <span class="compose-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span data-i18n="compose_badge">Sem cadastro • Espaço moderado</span>
+              </span>
+              <h3 data-i18n="compose_title">Compartilhar vivência</h3>
+              <p class="compose-note" data-i18n="compose_note">
+                Não é preciso criar perfil. Seu relato é revisado pela moderação antes de aparecer no mural para garantir um ambiente respeitoso.
+              </p>
+
+              <div id="post-feedback"></div>
+
+              <form id="post-form">
+                <div class="form-group">
+                  <label for="post-author" data-i18n="label_author">Seu nome ou apelido (opcional)</label>
+                  <input id="post-author" class="input" type="text" maxlength="60" data-i18n-placeholder="placeholder_author" placeholder="Deixe em branco para Anônimo(a)" />
+                </div>
+
+                <div class="form-group">
+                  <label for="post-syndrome" data-i18n="label_syndrome">Síndrome / Condição</label>
+                  <select id="post-syndrome" class="select" required></select>
+                </div>
+
+                <div class="form-group">
+                  <label for="post-category" data-i18n="label_category">Tema da conversa</label>
+                  <select id="post-category" class="select" required>
+                    <option value="Meu dia a dia">Meu dia a dia</option>
+                    <option value="Descoberta e sintomas">Descoberta e sintomas</option>
+                    <option value="Dicas e adaptações">Dicas e adaptações</option>
+                    <option value="Desabafo e acolhimento">Desabafo e acolhimento</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="post-title" data-i18n="label_title">Título do relato</label>
+                  <input id="post-title" class="input" type="text" maxlength="140" required data-i18n-placeholder="placeholder_title" placeholder="Ex.: Como adaptei minha casa contra cheiros fortes" />
+                </div>
+
+                <div class="form-group">
+                  <label for="post-content" data-i18n="label_content">Sua mensagem</label>
+                  <textarea id="post-content" class="textarea" rows="5" maxlength="4000" required data-i18n-placeholder="placeholder_content" placeholder="Conte um pouco do seu dia a dia, dúvida ou dica..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;" data-i18n="submit_post">
+                  Enviar relato para o mural
+                </button>
+              </form>
+            </aside>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="container">
+          <p data-i18n-html="footer_line1_html"><strong>MCS Zebras</strong> — Comunidade global de escuta, informação e acolhimento para SQM (MCS) e doenças raras.</p>
+          <p style="margin-top: 6px;" data-i18n="footer_line2">Aviso: Os relatos refletem vivências pessoais e não substituem diagnóstico ou acompanhamento médico profissional.</p>
+          <p style="margin-top: 12px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
+            <a href="https://www.instagram.com/sqmbrasil/" target="_blank" rel="noopener" style="font-weight: 700;">Instagram @sqmbrasil</a>
+            <span aria-hidden="true">•</span>
+            <a href="#conheca">Guia SQM</a>
+            <span aria-hidden="true">•</span>
+            <a href="#comunidade">Roda de Conversa</a>
+          </p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Barra de Navegação Inferior Fixa no Mobile (9:16) -->
+  <nav class="mobile-bottom-nav" aria-label="Menu mobile">
+    <a href="#inicio" class="mobile-nav-item is-active" data-nav-target="inicio">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/>
+        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+      </svg>
+      <span>Início</span>
+    </a>
+    <a href="#noticias" class="mobile-nav-item" data-nav-target="noticias">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
+        <path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>
+      </svg>
+      <span data-i18n="nav_feed">Notícias</span>
+    </a>
+    <a href="#conheca" class="mobile-nav-item" data-nav-target="conheca">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        <path d="M12 8.5c-.8-.9-2.2-.8-2.8.1-.5.8-.3 1.9.4 2.6L12 13.5l2.4-2.3c.7-.7.9-1.8.4-2.6-.6-.9-2-1-2.8-.1z"/>
+      </svg>
+      <span>Guia SQM</span>
+    </a>
+    <a href="#comunidade" class="mobile-nav-item" data-nav-target="comunidade">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      <span>Relatos</span>
+    </a>
+  </nav>
+
+  <!-- Modal de leitura e comentários (Bottom Sheet no mobile) -->
   <div id="post-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal">
+      <div class="sheet-handle" aria-hidden="true"></div>
       <div class="modal-header">
         <div id="modal-meta" class="post-meta"></div>
         <button id="close-modal" class="close-btn" aria-label="Fechar">✕</button>
@@ -293,8 +531,18 @@
       <h2 id="modal-title" style="margin-bottom: 12px; font-weight: 800; letter-spacing: -0.02em;"></h2>
       <p id="modal-content" style="white-space: pre-line; color: var(--text-main); margin-bottom: 20px; line-height: 1.7;"></p>
 
-      <div style="display: flex; gap: 10px; align-items: center;">
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
         <button id="modal-hug-btn" class="btn btn-accent btn-sm">💚 <span data-i18n="hug_label">Eu te entendo</span> (<span id="modal-hugs">0</span>)</button>
+        <button id="modal-share-btn" class="btn btn-secondary btn-sm" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span>Compartilhar</span>
+        </button>
       </div>
 
       <div class="comments-section">
@@ -316,14 +564,8 @@
     </div>
   </div>
 
-  <footer class="site-footer">
-    <div class="container">
-      <p data-i18n-html="footer_line1_html"><strong>MCS Zebras</strong> — Comunidade global de escuta, informação e acolhimento para SQM (MCS) e doenças raras.</p>
-      <p style="margin-top: 6px;" data-i18n="footer_line2">Aviso: Os relatos refletem vivências pessoais e não substituem diagnóstico ou acompanhamento médico profissional.</p>
-    </div>
-  </footer>
-
-  <script src="/static/i18n.js?v=20261212a"></script>
-  <script src="/static/app.js?v=20261212a"></script>
+  <script src="/static/i18n.js?v=20261222b"></script>
+  <script src="/static/app.js?v=20261222b"></script>
+  <script src="/static/mcs-repaginada.js?v=20261222b"></script>
 </body>
 </html>

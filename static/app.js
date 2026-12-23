@@ -773,11 +773,144 @@ document.getElementById("filter-search").addEventListener("input", loadPosts);
   });
 })();
 
+// === Compartilhamento Rápido (WhatsApp / Link Direto) & Deep-Links das Redes ===
+function normalizeSlugToken(str) {
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function flashButtonLabel(btnEl, tempText) {
+  if (!btnEl) return;
+  const label = btnEl.querySelector("span") || btnEl;
+  const original = label.textContent;
+  label.textContent = tempText;
+  setTimeout(() => {
+    label.textContent = original;
+  }, 2000);
+}
+
+async function shareUrlOrWhatsApp(title, shareUrl, btnEl, openWhatsAppFallback) {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, url: shareUrl });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+  if (openWhatsAppFallback) {
+    window.open(`https://wa.me/?text=${encodeURIComponent(title + "\n" + shareUrl)}`, "_blank", "noopener");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    flashButtonLabel(btnEl, "Link copiado!");
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = shareUrl;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      flashButtonLabel(btnEl, "Link copiado!");
+    } catch {}
+    document.body.removeChild(ta);
+  }
+}
+
+const guideShareBtn = document.getElementById("guide-share-btn");
+if (guideShareBtn) {
+  guideShareBtn.addEventListener("click", () => {
+    const url = `${location.origin}/?rota=guia-sqm#conheca`;
+    shareUrlOrWhatsApp("Guia rápido sobre SQM / MCS — MCS Zebras", url, guideShareBtn, true);
+  });
+}
+
+const modalShareBtn = document.getElementById("modal-share-btn");
+if (modalShareBtn) {
+  modalShareBtn.addEventListener("click", () => {
+    if (!currentModalPostId) return;
+    const titleEl = document.getElementById("modal-title");
+    const param = currentModalMode === "feed" ? `feed=${currentModalPostId}` : `post=${currentModalPostId}`;
+    const url = `${location.origin}/?${param}`;
+    shareUrlOrWhatsApp((titleEl && titleEl.textContent) || "MCS Zebras • SQM Brasil", url, modalShareBtn, false);
+  });
+}
+
+async function applyIncomingDeepLinks() {
+  const params = new URLSearchParams(location.search || "");
+  const rota = normalizeSlugToken(params.get("rota"));
+  const sindrome = normalizeSlugToken(params.get("sindrome"));
+  const cat = normalizeSlugToken(params.get("cat"));
+  const tema = normalizeSlugToken(params.get("tema"));
+  const postId = Number(params.get("post") || 0);
+  const feedId = Number(params.get("feed") || 0);
+
+  if (feedId > 0) {
+    await openFeedModal(feedId);
+    return;
+  }
+  if (postId > 0) {
+    await openPostModal(postId);
+    return;
+  }
+
+  if (cat) {
+    const btns = Array.from(document.querySelectorAll("#feed-chips [data-feed-cat]"));
+    const matchBtn = btns.find((b) => normalizeSlugToken(b.getAttribute("data-feed-cat")) === cat);
+    if (matchBtn) {
+      matchBtn.click();
+    }
+    const sec = document.getElementById("noticias");
+    if (sec) sec.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+
+  if (tema) {
+    const temaMap = {
+      "meu-dia-a-dia": "Meu dia a dia",
+      "descoberta-sintomas": "Descoberta e sintomas",
+      "dicas-adaptacoes": "Dicas e adaptações",
+      "desabafo-acolhimento": "Desabafo e acolhimento",
+    };
+    const sel = document.getElementById("filter-category");
+    if (sel) {
+      const targetVal = temaMap[tema];
+      const option = Array.from(sel.options).find(
+        (o) => o.value === targetVal || normalizeSlugToken(o.value) === tema
+      );
+      if (option) {
+        sel.value = option.value;
+        await loadPosts();
+      }
+    }
+    const sec = document.getElementById("comunidade");
+    if (sec) sec.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+
+  if (sindrome || rota === "guia-sqm" || rota === "conheca") {
+    const targetSlug = sindrome || "sqm";
+    const synBtn = Array.from(document.querySelectorAll("#syndrome-tabs [data-slug]")).find(
+      (b) => normalizeSlugToken(b.getAttribute("data-slug")) === targetSlug
+    );
+    if (synBtn) synBtn.click();
+    const sec = document.getElementById("conheca");
+    if (sec) sec.scrollIntoView({ behavior: "smooth" });
+  }
+}
+
 applyStaticTranslations();
-loadFeed().then(() => {
+const feedReady = loadFeed().then(() => {
   const m = (location.hash || "").match(/^#feed-(\d+)$/);
   if (m) {
     openFeedModal(Number(m[1]));
   }
 });
-loadSyndromes().then(loadPosts);
+const postsReady = loadSyndromes().then(loadPosts);
+Promise.all([feedReady, postsReady]).then(applyIncomingDeepLinks);

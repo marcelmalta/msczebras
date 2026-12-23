@@ -15,6 +15,7 @@ DirectoryIndex index.php
 
   # Rotas de páginas
   RewriteRule ^admin/?$ static/admin.html [L]
+  RewriteRule ^central/?$ static/central/index.html [L]
   RewriteRule ^$ static/index.html [L]
 
   # Rotas da API

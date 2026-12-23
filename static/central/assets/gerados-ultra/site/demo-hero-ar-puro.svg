@@ -1,0 +1,34 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgHero" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6F9F3"/>
+      <stop offset="52%" stop-color="#EAF6E1"/>
+      <stop offset="100%" stop-color="#D7EBC9"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(930 190) rotate(90) scale(340)">
+      <stop offset="0%" stop-color="#5BB560" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#5BB560" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(210 520) rotate(90) scale(300)">
+      <stop offset="0%" stop-color="#46964B" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#46964B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bgHero)"/>
+  <circle cx="930" cy="190" r="340" fill="url(#glow1)"/>
+  <circle cx="210" cy="520" r="300" fill="url(#glow2)"/>
+  <path d="M-40 490C190 410 380 560 610 470C840 380 1010 440 1250 320V660H-40V490Z" fill="#C6E3B5" fill-opacity="0.48"/>
+  <path d="M-40 545C220 480 410 600 710 515C960 445 1090 495 1260 405V660H-40V545Z" fill="#46964B" fill-opacity="0.13"/>
+  <g opacity="0.72" transform="translate(815 110)">
+    <path d="M165 370C165 250 185 135 280 40C170 50 95 115 72 215C56 285 95 345 165 370Z" fill="#46964B" fill-opacity="0.22" stroke="#46964B" stroke-width="3"/>
+    <path d="M165 370C195 275 232 180 280 40" stroke="#46964B" stroke-width="3" stroke-linecap="round"/>
+    <path d="M165 370C115 300 62 248 0 218C18 148 75 116 142 135" stroke="#46964B" stroke-width="2.5" stroke-opacity="0.55" stroke-linecap="round" fill="#C6E3B5" fill-opacity="0.3"/>
+    <circle cx="62" cy="70" r="14" fill="#46964B" fill-opacity="0.18"/>
+    <circle cx="290" cy="245" r="22" fill="#FFFFFF" fill-opacity="0.55"/>
+    <circle cx="242" cy="308" r="10" fill="#46964B" fill-opacity="0.25"/>
+  </g>
+  <g opacity="0.25" stroke="#46964B" stroke-width="2" fill="none">
+    <path d="M70 110C155 60 250 65 335 120"/>
+    <path d="M90 142C165 100 245 104 315 148"/>
+  </g>
+</svg>
