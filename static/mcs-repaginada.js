@@ -1,26 +1,27 @@
 /* ==========================================================================
-   MCS Zebras — Camada Interativa da Repaginação Mobile + Desktop
-   Integra KPIs reais, chips rápidos "Explorar por tema", busca do topo
-   e destaque automático da barra lateral (Desktop) e barra inferior (Mobile).
+   SQM Brasil Design System — Camada Interativa Stitch (Mobile + Desktop)
+   Chips temáticos "Explorar por tema", botão "Ver todos", gaveta "Todas ->",
+   Modal de Conforto Visual (Padrão / Escuro Suave / Maior Contraste) e Nav.
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  const kpiPostsEl = document.getElementById("kpi-posts");
-  const kpiHugsEl = document.getElementById("kpi-hugs");
-  const kpiGuidesEl = document.getElementById("kpi-guides");
-  const kpiNewsEl = document.getElementById("kpi-news");
   const quickChipsEl = document.getElementById("quick-syndrome-chips");
-  const topbarSearchEl = document.getElementById("topbar-search");
+  const filterSyndromeEl = document.getElementById("filter-syndrome");
+  const filterCategoryEl = document.getElementById("filter-category");
   const filterSearchEl = document.getElementById("filter-search");
+  const topbarSearchEl = document.getElementById("topbar-search");
   const topbarLabelEl = document.getElementById("topbar-active-label");
+  const btnSeeAllStories = document.getElementById("btn-see-all-stories");
+  const btnToggleFullFeed = document.getElementById("btn-toggle-full-feed");
+  const fullFeedDrawer = document.getElementById("full-feed-drawer");
 
   const SECTION_LABELS = {
     inicio: "Início",
-    noticias: "Notícias Oficiais",
-    conheca: "Guia SQM e Condições",
-    comunidade: "Roda de Conversa",
+    noticias: "Notícias & Guias",
+    comunidade: "Relatos da Comunidade",
+    conheca: "Guia SQM",
     compartilhar: "Enviar Relato",
   };
 
@@ -39,7 +40,7 @@
     });
   }
 
-  /* 2. Atualiza estado ativo da Sidebar Desktop + Barra Inferior Mobile */
+  /* 2. Estado ativo da Sidebar Desktop + Barra Inferior Mobile */
   function setActiveNav(targetId) {
     document.querySelectorAll("[data-nav-target]").forEach((el) => {
       el.classList.toggle("is-active", el.getAttribute("data-nav-target") === targetId);
@@ -56,7 +57,7 @@
   });
 
   if ("IntersectionObserver" in window) {
-    const sections = ["inicio", "noticias", "conheca", "comunidade"]
+    const sections = ["inicio", "noticias", "comunidade", "conheca", "compartilhar"]
       .map((id) => document.getElementById(id))
       .filter(Boolean);
 
@@ -69,83 +70,152 @@
           setActiveNav(visible[0].target.id);
         }
       },
-      { rootMargin: "-22% 0px -55% 0px", threshold: [0.1, 0.35, 0.6] }
+      { rootMargin: "-18% 0px -55% 0px", threshold: [0.1, 0.35, 0.6] }
     );
 
     sections.forEach((sec) => observer.observe(sec));
   }
 
-  /* 3. Chips rápidos "Explorar por tema" sincronizados com #syndrome-tabs */
-  function renderQuickChips() {
-    if (!quickChipsEl) return;
-    const tabButtons = Array.from(document.querySelectorAll("#syndrome-tabs .tab-btn"));
-    if (!tabButtons.length) return;
-
-    quickChipsEl.innerHTML = "";
-    tabButtons.forEach((origBtn) => {
-      const slug = origBtn.getAttribute("data-slug") || "";
-      const fullText = (origBtn.textContent || "").trim();
-      const shortLabel = fullText.split("—")[0].trim() || fullText;
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "quick-chip" + (origBtn.classList.contains("active") ? " is-active" : "");
-      chip.textContent = shortLabel;
-      chip.addEventListener("click", () => {
-        origBtn.click();
-        renderQuickChips();
-        const sec = document.getElementById("conheca");
-        if (sec) sec.scrollIntoView({ behavior: "smooth" });
-      });
-      quickChipsEl.appendChild(chip);
+  /* 3. Botão "Todas ->" na faixa editorial Notícias & Guias */
+  if (btnToggleFullFeed && fullFeedDrawer) {
+    btnToggleFullFeed.addEventListener("click", () => {
+      const willOpen = fullFeedDrawer.hidden;
+      fullFeedDrawer.hidden = !willOpen;
+      if (willOpen) {
+        fullFeedDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
     });
   }
 
-  const syndromeTabsEl = document.getElementById("syndrome-tabs");
-  if (syndromeTabsEl && "MutationObserver" in window) {
-    const mo = new MutationObserver(renderQuickChips);
-    mo.observe(syndromeTabsEl, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  /* 4. Chips Temáticos Stitch ("Explorar por tema") filtrando #posts-list ao vivo */
+  function formatStitchChipLabel(slug, acronym) {
+    const s = (slug || "").toLowerCase();
+    if (s === "sqm") return "SQM / MCS";
+    if (s.includes("sam") || s.includes("mcas")) return "SAM / MCAS";
+    if (s.includes("ssc")) return "SSC";
+    if (s.includes("fibro")) return acronym || "Fibromialgia";
+    return acronym || slug;
   }
 
-  /* 4. KPIs Reais alimentados pelas mesmas APIs públicas do MCS Zebras */
-  async function refreshRealKpis() {
-    try {
-      const [postsRes, feedRes, synRes] = await Promise.all([
-        fetch("/api/posts").catch(() => null),
-        fetch("/api/feed").catch(() => null),
-        fetch("/api/syndromes").catch(() => null),
-      ]);
+  function renderStitchThemeChips() {
+    if (!quickChipsEl || !filterSyndromeEl) return;
+    const activeVal = filterSyndromeEl.value || "all";
+    const options = Array.from(filterSyndromeEl.options).filter((o) => o.value !== "all");
+    if (!options.length) return;
 
-      let totalHugs = 0;
+    quickChipsEl.innerHTML = "";
+    options.forEach((opt) => {
+      const slug = opt.value;
+      const acronym = (opt.textContent || "").split("—")[0].trim();
+      const label = formatStitchChipLabel(slug, acronym);
+      const isActive = activeVal === slug;
 
-      if (postsRes && postsRes.ok) {
-        const posts = await postsRes.json();
-        if (Array.isArray(posts)) {
-          if (kpiPostsEl) kpiPostsEl.textContent = String(posts.length);
-          totalHugs += posts.reduce((acc, p) => acc + (Number(p.hugs_count) || 0), 0);
-        }
-      }
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "stitch-theme-chip" + (isActive ? " is-active" : "");
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+      btn.textContent = label;
+      btn.addEventListener("click", () => {
+        filterSyndromeEl.value = filterSyndromeEl.value === slug ? "all" : slug;
+        filterSyndromeEl.dispatchEvent(new Event("change", { bubbles: true }));
+        renderStitchThemeChips();
+      });
+      quickChipsEl.appendChild(btn);
+    });
+  }
 
-      if (feedRes && feedRes.ok) {
-        const feed = await feedRes.json();
-        if (Array.isArray(feed)) {
-          if (kpiNewsEl) kpiNewsEl.textContent = String(feed.length);
-          totalHugs += feed.reduce((acc, f) => acc + (Number(f.likes_count) || 0), 0);
-        }
-      }
+  if (filterSyndromeEl && "MutationObserver" in window) {
+    const mo = new MutationObserver(renderStitchThemeChips);
+    mo.observe(filterSyndromeEl, { childList: true });
+    filterSyndromeEl.addEventListener("change", renderStitchThemeChips);
+  }
 
-      if (synRes && synRes.ok) {
-        const syns = await synRes.json();
-        if (Array.isArray(syns) && kpiGuidesEl) {
-          kpiGuidesEl.textContent = String(syns.length);
-        }
-      }
+  if (btnSeeAllStories && filterSyndromeEl) {
+    btnSeeAllStories.addEventListener("click", () => {
+      filterSyndromeEl.value = "all";
+      if (filterCategoryEl) filterCategoryEl.value = "all";
+      if (filterSearchEl) filterSearchEl.value = "";
+      if (topbarSearchEl) topbarSearchEl.value = "";
+      filterSyndromeEl.dispatchEvent(new Event("change", { bubbles: true }));
+      renderStitchThemeChips();
+    });
+  }
 
-      if (kpiHugsEl) kpiHugsEl.textContent = String(totalHugs);
-    } catch {
-      // Mantém traços neutros caso a API não esteja acessível localmente
+  /* 5. Modal Stitch de Conforto Visual (Padrão / Escuro Suave / Maior Contraste) */
+  const btnOpenComfort = document.getElementById("theme-toggle");
+  const modalComfort = document.getElementById("modal-comfort");
+  const btnCloseComfort = document.getElementById("btn-close-comfort");
+  const optDefault = document.getElementById("btn-comfort-default");
+  const optDark = document.getElementById("btn-comfort-dark");
+  const optHigh = document.getElementById("btn-comfort-high");
+
+  function syncComfortOptions() {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const isHigh = document.documentElement.getAttribute("data-contrast") === "high";
+    if (optDefault) optDefault.classList.toggle("is-selected", !isDark && !isHigh);
+    if (optDark) optDark.classList.toggle("is-selected", isDark);
+    if (optHigh) optHigh.classList.toggle("is-selected", isHigh && !isDark);
+  }
+
+  if (btnOpenComfort && modalComfort) {
+    syncComfortOptions();
+    btnOpenComfort.addEventListener("click", (e) => {
+      e.stopImmediatePropagation();
+      syncComfortOptions();
+      modalComfort.hidden = false;
+    });
+
+    if (btnCloseComfort) {
+      btnCloseComfort.addEventListener("click", () => {
+        modalComfort.hidden = true;
+      });
+    }
+
+    modalComfort.addEventListener("click", (e) => {
+      if (e.target === modalComfort) modalComfort.hidden = true;
+    });
+
+    if (optDefault) {
+      optDefault.addEventListener("click", () => {
+        document.documentElement.removeAttribute("data-theme");
+        document.documentElement.removeAttribute("data-contrast");
+        localStorage.setItem("mcs_zebras_theme", "light");
+        localStorage.setItem("mcs_zebras_contrast", "normal");
+        syncComfortOptions();
+      });
+    }
+
+    if (optDark) {
+      optDark.addEventListener("click", () => {
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.documentElement.removeAttribute("data-contrast");
+        localStorage.setItem("mcs_zebras_theme", "dark");
+        localStorage.setItem("mcs_zebras_contrast", "normal");
+        syncComfortOptions();
+      });
+    }
+
+    if (optHigh) {
+      optHigh.addEventListener("click", () => {
+        document.documentElement.removeAttribute("data-theme");
+        document.documentElement.setAttribute("data-contrast", "high");
+        localStorage.setItem("mcs_zebras_theme", "light");
+        localStorage.setItem("mcs_zebras_contrast", "high");
+        syncComfortOptions();
+      });
     }
   }
 
-  renderQuickChips();
-  refreshRealKpis();
+  /* 6. Foco suave ao clicar em "+ Enviar Relato" */
+  const btnOpenReport = document.getElementById("btn-open-report");
+  if (btnOpenReport) {
+    btnOpenReport.addEventListener("click", () => {
+      setTimeout(() => {
+        const titleInput = document.getElementById("post-title");
+        if (titleInput) titleInput.focus({ preventScroll: true });
+      }, 420);
+    });
+  }
+
+  renderStitchThemeChips();
 })();

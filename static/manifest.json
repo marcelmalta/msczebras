@@ -7,8 +7,8 @@
   "display": "standalone",
   "orientation": "portrait-primary",
   "lang": "pt-BR",
-  "theme_color": "#46964b",
-  "background_color": "#f6f9f3",
+  "theme_color": "#2E6B36",
+  "background_color": "#F8FAF3",
   "icons": [
     {
       "src": "/static/icon-sqm-192.png",

@@ -88,7 +88,11 @@ function formatDate(iso) {
 }
 
 function getInitials(name) {
-  const clean = (name || "").trim();
+  const clean = String(name || "")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/[^\p{L}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   if (!clean || clean.toLowerCase().startsWith("anônimo") || clean.toLowerCase().startsWith("anonimo")) {
     return "✦";
   }
@@ -229,6 +233,139 @@ function renderMediaBlock(mediaType, mediaUrl, clickableFeedId = null, inModal =
   </div>`;
 }
 
+function formatShortDayMonth(iso) {
+  if (!iso) return "";
+  try {
+    return new Date(iso)
+      .toLocaleDateString(LOCALE_MAP[currentLang] || "pt-BR", {
+        day: "2-digit",
+        month: "short",
+      })
+      .replace(".", "");
+  } catch {
+    return "";
+  }
+}
+
+function estimateReadMinutes(text) {
+  const words = String(text || "").trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.min(12, Math.ceil(words / 95) || 2));
+}
+
+function getSyndromeVisualMeta(slug, fallbackAcronym) {
+  const s = String(slug || "").toLowerCase();
+  if (s === "sqm") return { icon: "air", label: "SQM / MCS" };
+  if (s.includes("sam") || s.includes("mcas")) return { icon: "restaurant", label: "SAM / MCAS" };
+  if (s.includes("ssc")) return { icon: "vital_signs", label: "SSC" };
+  if (s.includes("fibro")) return { icon: "medical_services", label: fallbackAcronym || "Fibromialgia" };
+  return { icon: "medical_services", label: fallbackAcronym || "Zebras" };
+}
+
+function renderEditorialBento(items) {
+  const bentoEl = document.getElementById("editorial-bento");
+  if (!bentoEl) return;
+
+  const editionEl = document.getElementById("editorial-edition-label");
+  if (editionEl) {
+    try {
+      const monthName = new Date().toLocaleDateString(LOCALE_MAP[currentLang] || "pt-BR", { month: "long" });
+      const capMonth = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+      const prefix = currentLang === "pt" ? "Edição" : (t("editorial_eyebrow").split("·")[0] || "Edition").trim();
+      editionEl.textContent = `${prefix} · ${capMonth}`;
+    } catch {}
+  }
+
+  const cards = [];
+  (items || []).slice(0, 3).forEach((item) => {
+    const cleanSummary = String(item.caption || "")
+      .replace(/#[\p{L}\p{N}_]+/gu, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    cards.push({
+      kind: "feed",
+      id: item.id,
+      eyebrow: translateCategory(item.category || "Notícia"),
+      dateShort: formatShortDayMonth(item.created_at),
+      readMin: estimateReadMinutes(item.caption),
+      title: item.title || cleanSummary.slice(0, 72) || "Atualização MCS Zebras",
+      summary: cleanSummary.length > 155 ? cleanSummary.slice(0, 152) + "…" : cleanSummary,
+    });
+  });
+
+  // Completa os 2 cards secundários com guias clínicos se houver menos de 3 notícias
+  const fallbackGuides = [
+    {
+      kind: "guide",
+      slug: "sqm",
+      eyebrow: currentLang === "pt" ? "Guia Clínico" : t("nav_guide"),
+      dateShort: currentLang === "pt" ? "Guia" : "Guide",
+      readMin: 3,
+      title: currentLang === "pt" ? "Ventilação, casa sem fragrância e controle ambiental na SQM" : "Fragrance-free home & ventilation guide for MCS",
+      summary: currentLang === "pt" ? "Adaptações práticas do dia a dia para reduzir gatilhos químicos dentro de casa." : "Practical adaptations to reduce chemical triggers indoors.",
+    },
+    {
+      kind: "guide",
+      slug: "sam",
+      eyebrow: currentLang === "pt" ? "Pesquisa & Guia" : "Guide",
+      dateShort: currentLang === "pt" ? "Guia" : "Guide",
+      readMin: 4,
+      title: currentLang === "pt" ? "Sinais e gatilhos mais comuns em SAM / MCAS e condições associadas" : "Common triggers in MCAS & associated rare conditions",
+      summary: currentLang === "pt" ? "Entenda a relação entre sensibilidade química e ativação mastocitária." : "Understand the overlap between chemical sensitivity and MCAS.",
+    },
+  ];
+  for (const fg of fallbackGuides) {
+    if (cards.length >= 3) break;
+    cards.push(fg);
+  }
+
+  const lead = cards[0];
+  const secs = cards.slice(1, 3);
+
+  const leadAttr =
+    lead.kind === "feed" ? `data-open-feed="${lead.id}"` : `data-jump-guide="${escapeHtml(lead.slug)}"`;
+
+  bentoEl.innerHTML = `
+    <article class="stitch-editorial-lead" ${leadAttr}>
+      <div class="stitch-lead-top">
+        <span class="stitch-lead-eyebrow">${escapeHtml(lead.eyebrow)}</span>
+        <span class="stitch-lead-date">${escapeHtml(lead.dateShort)}</span>
+      </div>
+      <h3>${escapeHtml(lead.title)}</h3>
+      <p>${escapeHtml(lead.summary)}</p>
+    </article>
+    ${secs
+      .map((c) => {
+        const attr =
+          c.kind === "feed" ? `data-open-feed="${c.id}"` : `data-jump-guide="${escapeHtml(c.slug)}"`;
+        const metaLine = c.dateShort ? `${c.dateShort} · ${c.readMin} min` : `${c.readMin} min`;
+        return `
+        <article class="stitch-editorial-sec" ${attr}>
+          <div>
+            <span class="stitch-sec-eyebrow">${escapeHtml(c.eyebrow)}</span>
+            <h3>${escapeHtml(c.title)}</h3>
+          </div>
+          <span class="stitch-sec-meta">${escapeHtml(metaLine)}</span>
+        </article>
+      `;
+      })
+      .join("")}
+  `;
+
+  bentoEl.querySelectorAll("[data-open-feed]").forEach((el) => {
+    el.addEventListener("click", () => openFeedModal(Number(el.dataset.openFeed)));
+  });
+
+  bentoEl.querySelectorAll("[data-jump-guide]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const slug = el.dataset.jumpGuide;
+      const tabBtn = document.querySelector(`#syndrome-tabs [data-slug="${slug}"]`);
+      if (tabBtn) tabBtn.click();
+      const sec = document.getElementById("conheca");
+      if (sec) sec.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+}
+
 async function loadFeed() {
   const gridEl = document.getElementById("feed-grid");
   if (!gridEl) return;
@@ -245,12 +382,17 @@ async function loadFeed() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     items = await res.json();
   } catch {
-    gridEl.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;"><p>${escapeHtml(t("feed_empty"))}</p></div>`;
+    renderEditorialBento([]);
+    gridEl.innerHTML = `<div class="stitch-empty-card" style="grid-column: 1 / -1;"><p>${escapeHtml(t("feed_empty"))}</p></div>`;
     return;
   }
 
+  if (activeFeedCategory === "all") {
+    renderEditorialBento(items);
+  }
+
   if (!items.length) {
-    gridEl.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;"><p>${escapeHtml(t("feed_empty"))}</p></div>`;
+    gridEl.innerHTML = `<div class="stitch-empty-card" style="grid-column: 1 / -1;"><p>${escapeHtml(t("feed_empty"))}</p></div>`;
     return;
   }
 
@@ -532,8 +674,9 @@ async function loadPosts() {
 
   if (!posts.length) {
     listEl.innerHTML = `
-      <div class="empty-state">
-        <p>${escapeHtml(t("empty_posts"))}</p>
+      <div class="stitch-empty-card">
+        <strong>${escapeHtml(t("empty_theme_title"))}</strong>
+        <p>${escapeHtml(t("empty_theme_sub"))}</p>
       </div>
     `;
     return;
@@ -541,39 +684,50 @@ async function loadPosts() {
 
   listEl.innerHTML = posts
     .map((p) => {
-      const huggedClass = isPostHugged(p.id) ? "hugged" : "";
+      const isHugged = isPostHugged(p.id);
+      const huggedClass = isHugged ? "hugged" : "";
       const synMatch = syndromes.find((s) => s.slug === p.syndrome_slug);
-      const synBadge = synMatch ? synMatch.acronym : p.syndrome_acronym;
-      const aiBadge = p.is_translated
-        ? `<span class="badge badge-category" title="${escapeHtml(t("translated_badge"))}">✨ ${escapeHtml(t("translated_badge"))}</span>`
-        : "";
+      const rawAcronym = synMatch ? synMatch.acronym : p.syndrome_acronym;
+      const synMeta = getSyndromeVisualMeta(p.syndrome_slug, rawAcronym);
+      const supportText = `${isHugged ? t("supported_verb") : t("support_verb")} · ${p.hugs_count}`;
+      const readMin = estimateReadMinutes(p.content);
+      const readLabel = t("read_time_fmt").replace("{min}", String(readMin));
+      const aiTag = p.is_translated ? ` · ✨ ${escapeHtml(t("translated_badge"))}` : "";
 
       return `
-      <article class="post-card">
-        <div class="post-top">
-          <div class="author-row">
-            <div class="avatar-circle">${escapeHtml(getInitials(p.author_name))}</div>
-            <div class="author-info">
-              <strong>${escapeHtml(localizeAuthor(p.author_name))}</strong>
-              <span>${formatDate(p.created_at)}</span>
+      <article class="stitch-relato-card">
+        <header class="stitch-relato-head">
+          <div class="stitch-relato-author">
+            <span class="stitch-avatar">${escapeHtml(getInitials(p.author_name))}</span>
+            <div class="stitch-author-meta">
+              <span class="stitch-author-name">${escapeHtml(localizeAuthor(p.author_name))}</span>
+              <span class="stitch-author-time">${formatDate(p.created_at)}${aiTag}</span>
             </div>
           </div>
-          <div class="post-meta">
-            <span class="badge badge-syndrome">${escapeHtml(synBadge)}</span>
-            <span class="badge badge-category">${escapeHtml(translateCategory(p.category))}</span>
-            ${aiBadge}
+          <span class="stitch-syndrome-pill" title="${escapeHtml(translateCategory(p.category))}">
+            <span class="material-symbols-outlined" style="font-size: 14px;" aria-hidden="true">${synMeta.icon}</span>
+            <span>${escapeHtml(synMeta.label)}</span>
+          </span>
+        </header>
+
+        <div class="stitch-relato-body" data-open-post="${p.id}">
+          <h3 class="stitch-relato-title">${escapeHtml(p.title)}</h3>
+          <p class="stitch-relato-excerpt">${escapeHtml(p.content)}</p>
+        </div>
+
+        <footer class="stitch-relato-footer">
+          <div class="stitch-relato-actions">
+            <button type="button" class="stitch-support-btn ${huggedClass}" data-hug-post="${p.id}" aria-pressed="${isHugged ? "true" : "false"}">
+              <span class="material-symbols-outlined support-heart" aria-hidden="true">favorite</span>
+              <span class="support-label tabular-nums">${escapeHtml(supportText)}</span>
+            </button>
+            <button type="button" class="stitch-chip-outline" data-open-post="${p.id}">
+              <span class="material-symbols-outlined" style="font-size: 15px;" aria-hidden="true">chat_bubble</span>
+              <span class="tabular-nums">${p.comments_count}</span>
+            </button>
           </div>
-        </div>
-        <h3 data-open-post="${p.id}">${escapeHtml(p.title)}</h3>
-        <p class="post-excerpt">${escapeHtml(p.content)}</p>
-        <div class="post-footer">
-          <button class="btn btn-accent btn-sm ${huggedClass}" data-hug-post="${p.id}">
-            💚 ${escapeHtml(t("hug_label"))} (<span>${p.hugs_count}</span>)
-          </button>
-          <button class="btn btn-secondary btn-sm" data-open-post="${p.id}">
-            💬 ${escapeHtml(t("comments_btn"))} (${p.comments_count})
-          </button>
-        </div>
+          <span class="stitch-read-time">${escapeHtml(readLabel)}</span>
+        </footer>
       </article>
     `;
     })
@@ -589,8 +743,12 @@ async function loadPosts() {
       const r = await fetch(`/api/posts/${id}/hug`, { method: "POST" });
       if (r.ok) {
         const data = await r.json();
-        btn.querySelector("span").textContent = data.hugs_count;
+        const labelEl = btn.querySelector(".support-label");
+        if (labelEl) {
+          labelEl.textContent = `${t("supported_verb")} · ${data.hugs_count}`;
+        }
         btn.classList.add("hugged");
+        btn.setAttribute("aria-pressed", "true");
         markPostHugged(id);
       }
     });

@@ -4,27 +4,41 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Moderação — MCS Zebras</title>
-  <link rel="stylesheet" href="/static/styles.css?v=20261222a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261223a" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("mcs_zebras_theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="brand">
-        <div class="brand-mark notranslate" translate="no" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M7 9.5L22.5 25" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M13 6.5L25.5 19" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M6.5 17L15 25.5" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M18.5 13.5L23.5 8.5" stroke="white" stroke-width="2.6" stroke-linecap="round"/>
-          </svg>
-        </div>
+        <svg width="40" height="40" viewBox="0 0 48 48" fill="none" aria-hidden="true" style="flex-shrink:0;">
+          <circle cx="24" cy="24" r="22" fill="var(--sqm-pastel-bg)" stroke="var(--primary)" stroke-width="2"/>
+          <path d="M16 33C16 25 19 19 25 16C28 14.5 31 15 33 17C31 19 29 22 29 26C29 29.5 30 32 31 34" stroke="var(--on-primary-container)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M21 20L27 18M20 24L27 22M19 28L26 26M20 32L27 30" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M33 15C36 13 38 11 39 9C36 9 33 11 31 14" fill="var(--primary)"/>
+          <path d="M13 18C10 16 9 13 9 11C12 11 14 13 15 16" fill="var(--primary)"/>
+        </svg>
         <div class="brand-text">
           <strong class="notranslate" translate="no">MCS Zebras • Moderação</strong>
-          <span>Controle de postagens, comentários e síndromes raras</span>
+          <span>SQM Brasil Design System • Controle de relatos e notícias</span>
         </div>
       </a>
       <nav class="nav-links">
-        <a href="/">← Voltar ao Portal</a>
+        <button id="admin-theme-toggle" type="button" class="btn btn-secondary btn-sm" onclick="(function(){var d=document.documentElement.getAttribute('data-theme')==='dark';if(d){document.documentElement.removeAttribute('data-theme');localStorage.setItem('mcs_zebras_theme','light');}else{document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('mcs_zebras_theme','dark');}})()">
+          Conforto visual
+        </button>
+        <a href="/" class="btn btn-secondary btn-sm">← Voltar ao Portal</a>
         <button id="logout-btn" class="btn btn-secondary btn-sm" style="display: none;">Sair</button>
       </nav>
     </div>
@@ -299,6 +313,6 @@
     </div>
   </main>
 
-  <script src="/static/admin.js?v=20261222a"></script>
+  <script src="/static/admin.js?v=20261223a"></script>
 </body>
 </html>

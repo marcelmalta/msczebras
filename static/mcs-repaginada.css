@@ -1,22 +1,60 @@
 /* ==========================================================================
-   MCS Zebras — Repaginação Visual (Mobile 9:16 + Desktop 16:9)
-   Baseada nas telas aprovadas do Nano Banana 3, preservando 100% da lógica,
-   6 idiomas e Modo Conforto Visual (data-theme="dark") do projeto C:\SQM.
+   SQM Brasil Design System — MCS Zebras (Google Stitch Implementation)
+   Tokens, tipografia (Plus Jakarta Sans + Inter), superfícies botânicas,
+   Grade Editorial de Notícias & Guias, Cartões de Relatos e Conforto Visual.
    ========================================================================== */
 
-body.mcs-app-shell {
-  --sidebar-width: 262px;
-  --topbar-height: 68px;
-  --bottom-nav-height: 68px;
-  background-color: var(--bg-page);
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  font-variation-settings: "FILL" 0, "wght" 500, "GRAD" 0, "opsz" 20;
+  vertical-align: middle;
+  user-select: none;
+  flex-shrink: 0;
 }
 
-.mcs-app-shell .tabular {
+[hidden] {
+  display: none !important;
+}
+
+body.mcs-app-shell {
+  --sidebar-width: 256px;
+  --topbar-height: 64px;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.tabular,
+.tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
+/* Modo Maior Contraste (Fiel ao Stitch .high-contrast-mode) */
+html[data-contrast="high"] .stitch-hero-card,
+html[data-contrast="high"] .stitch-relato-card,
+html[data-contrast="high"] .stitch-editorial-sec,
+html[data-contrast="high"] .stitch-compose-card,
+html[data-contrast="high"] .stitch-elevated-panel,
+html[data-contrast="high"] .feed-card,
+html[data-contrast="high"] .stitch-theme-chip {
+  border-width: 2px !important;
+  border-color: var(--text-main) !important;
+  box-shadow: none !important;
+}
+
+html[data-contrast="high"] {
+  --text-muted: var(--text-main);
+}
+
 /* ==========================================================================
-   ESTRUTURA DESKTOP (SIDEBAR FIXA + CONTEÚDO PRINCIPAL)
+   ESTRUTURA DESKTOP + SIDEBAR
    ========================================================================== */
 .mcs-app-shell .app-layout {
   display: flex;
@@ -30,7 +68,7 @@ body.mcs-app-shell {
   bottom: 0;
   width: var(--sidebar-width);
   background-color: var(--bg-surface);
-  border-right: 1px solid var(--border);
+  border-right: 1px solid rgba(192, 201, 188, 0.55);
   padding: 20px 14px;
   display: flex;
   flex-direction: column;
@@ -39,59 +77,66 @@ body.mcs-app-shell {
 }
 
 .mcs-app-shell .sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 4px 8px 18px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 16px;
-}
-
-.mcs-app-shell .sidebar-brand .brand-mark {
-  width: 40px;
-  height: 40px;
+  border-bottom: 1px solid rgba(192, 201, 188, 0.5);
+  margin-bottom: 14px;
 }
 
 .mcs-app-shell .sidebar-brand .brand-text strong {
-  font-size: 1.08rem;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.1px;
+  color: var(--text-main);
 }
 
 .mcs-app-shell .sidebar-brand .brand-text span {
-  font-size: 0.74rem;
-  line-height: 1.3;
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 .mcs-app-shell .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   flex: 1;
 }
 
 .mcs-app-shell .sidebar-link {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 11px 14px;
-  border-radius: 13px;
+  gap: 11px;
+  padding: 10px 14px;
+  border-radius: 12px;
   color: var(--text-muted);
-  font-size: 0.92rem;
+  font-size: 14px;
   font-weight: 600;
   min-height: 44px;
-  transition: background-color 180ms ease, color 180ms ease;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
 }
 
 .mcs-app-shell .sidebar-link:hover {
-  background-color: var(--bg-soft);
-  color: var(--text-main);
+  background-color: var(--sqm-pastel-bg);
+  color: var(--on-primary-container);
 }
 
 .mcs-app-shell .sidebar-link.is-active {
   background-color: var(--sqm-pastel-bg);
   color: var(--primary);
-  font-weight: 700;
+  font-weight: 600;
+}
+
+.mcs-app-shell .sidebar-link.is-active .nav-ms-icon,
+.mcs-app-shell .mobile-nav-item.is-active .nav-ms-icon {
+  font-variation-settings: "FILL" 1, "wght" 600, "GRAD" 0, "opsz" 20;
 }
 
 .mcs-app-shell .sidebar-footer {
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  border-top: 1px solid rgba(192, 201, 188, 0.5);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -103,7 +148,7 @@ body.mcs-app-shell {
   gap: 10px;
   padding: 10px 12px;
   background-color: var(--bg-page);
-  border: 1px solid var(--border);
+  border: 1px solid rgba(192, 201, 188, 0.6);
   border-radius: 14px;
 }
 
@@ -121,33 +166,31 @@ body.mcs-app-shell {
 
 .mcs-app-shell .sidebar-access-card strong {
   display: block;
-  font-size: 0.84rem;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--text-main);
-  line-height: 1.2;
 }
 
 .mcs-app-shell .sidebar-access-card span {
   display: block;
-  font-size: 0.74rem;
+  font-size: 12px;
   color: var(--text-muted);
-  line-height: 1.3;
 }
 
 .mcs-app-shell .sidebar-insta {
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--primary);
   padding: 6px 10px;
-  border-radius: 10px;
-  transition: background-color 160ms ease;
+  border-radius: 8px;
 }
 
 .mcs-app-shell .sidebar-insta:hover {
-  background-color: var(--bg-soft);
+  background-color: var(--sqm-pastel-bg);
 }
 
 /* ==========================================================================
-   COLUNA PRINCIPAL E TOPBAR UNIFICADA
+   COLUNA PRINCIPAL E TOPBAR STITCH
    ========================================================================== */
 .mcs-app-shell .app-main {
   flex: 1;
@@ -159,77 +202,75 @@ body.mcs-app-shell {
 
 .mcs-app-shell .app-topbar {
   background: var(--header-bg);
-  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(192, 201, 188, 0.45);
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: 40;
 }
 
 .mcs-app-shell .app-topbar-inner {
-  max-width: 1220px;
+  max-width: 980px;
   margin: 0 auto;
-  padding: 12px 28px;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   min-height: var(--topbar-height);
 }
 
 .mcs-app-shell .topbar-brand-mobile {
   display: none;
+  align-items: center;
+  gap: 8px;
 }
 
-.mcs-app-shell .topbar-context-desktop {
-  min-width: 0;
+.stitch-brand-title {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  letter-spacing: -0.1px;
+  color: var(--text-main);
+  white-space: nowrap;
 }
 
 .mcs-app-shell .topbar-crumb {
   display: block;
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--text-subtle);
-  line-height: 1.25;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
 }
 
 .mcs-app-shell .topbar-context-desktop strong {
-  display: block;
-  font-size: 1rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
   color: var(--text-main);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .mcs-app-shell .topbar-search-wrap {
   flex: 1;
-  max-width: 360px;
+  max-width: 320px;
   display: flex;
   align-items: center;
-  gap: 9px;
-  background-color: var(--bg-surface);
+  gap: 8px;
+  background: var(--bg-surface);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 9999px;
   padding: 0 14px;
-  height: 40px;
-  color: var(--text-subtle);
-  box-shadow: var(--shadow-xs);
-  transition: border-color 180ms ease, box-shadow 180ms ease;
-}
-
-.mcs-app-shell .topbar-search-wrap:focus-within {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(70, 150, 75, 0.14);
+  height: 38px;
+  color: var(--text-muted);
 }
 
 .mcs-app-shell .topbar-search-wrap input {
   border: 0;
   background: transparent;
   width: 100%;
-  font-family: inherit;
-  font-size: 0.87rem;
+  font: inherit;
+  font-size: 13px;
   color: var(--text-main);
   outline: none;
 }
@@ -237,216 +278,918 @@ body.mcs-app-shell {
 .mcs-app-shell .topbar-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
-.mcs-app-shell .theme-pill {
-  width: auto;
-  height: 38px;
-  padding: 0 13px;
-  gap: 7px;
-  font-family: inherit;
-  font-size: 0.83rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-/* ==========================================================================
-   CONTEÚDO PRINCIPAL + HERO BOTÂNICO (MOBILE E DESKTOP)
-   ========================================================================== */
-.mcs-app-shell .app-content {
-  width: 100%;
-  max-width: 1220px;
-  margin: 0 auto;
-  padding: 24px 28px 36px;
-}
-
-.mcs-app-shell .hero-botanical-section {
-  padding: 0 0 28px;
-  background: none;
-  overflow: visible;
-}
-
-.mcs-app-shell .hero-card-botanical {
+/* Stitch Language Chip (rounded-full, border outline-variant, surface-container-lowest) */
+.stitch-lang-chip {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 9999px;
   background: var(--bg-surface);
   border: 1px solid var(--border);
-  border-radius: 26px;
-  padding: 32px 34px;
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-  margin-bottom: 20px;
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  transition: background-color 150ms ease-out;
 }
 
-.mcs-app-shell .botanical-deco {
+.stitch-lang-chip:hover {
+  background: var(--sqm-pastel-bg);
+}
+
+.stitch-lang-select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background-image: none !important;
+  border: 0;
+  background-color: transparent;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  padding-right: 16px;
+}
+
+.stitch-lang-select::-ms-expand {
+  display: none;
+}
+
+.stitch-lang-caret {
   position: absolute;
-  top: -6px;
-  right: -4px;
-  width: 230px;
-  height: auto;
-  color: var(--primary);
+  right: 8px;
   pointer-events: none;
 }
 
-.mcs-app-shell .hero-card-body {
-  position: relative;
-  z-index: 1;
-  max-width: 780px;
+/* Stitch Conforto Visual Button (stacked visibility icon + 12px label) */
+.stitch-comfort-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
 }
 
-.mcs-app-shell .hero-card-botanical .pill {
-  margin-bottom: 14px;
+.stitch-comfort-btn:hover {
+  background: var(--sqm-pastel-bg);
 }
 
-.mcs-app-shell .hero-card-botanical h1 {
-  font-size: clamp(1.65rem, 3vw, 2.35rem);
-  line-height: 1.16;
-  margin-bottom: 12px;
+.stitch-comfort-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
 }
 
-.mcs-app-shell .hero-card-botanical .hero-lead {
-  font-size: 0.98rem;
-  margin-bottom: 14px;
-  line-height: 1.64;
-}
-
-.mcs-app-shell .hero-open-meta {
+/* Stitch Primary Button (rounded-md = 14px, #2E6B36 -> #115120) */
+.stitch-primary-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-size: 0.85rem;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--primary);
+  color: #FFFFFF;
+  font-family: "Inter", sans-serif;
+  font-size: 15px;
   font-weight: 600;
-  color: var(--text-muted);
-  margin-bottom: 20px;
+  line-height: 20px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms ease-out, transform 120ms ease-out;
 }
 
-.mcs-app-shell .hero-open-meta svg {
+[data-theme="dark"] .stitch-primary-btn {
+  color: #003911;
+}
+
+.stitch-primary-btn:hover {
+  background: var(--primary-hover);
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .stitch-primary-btn:hover {
+  color: #002107;
+}
+
+.stitch-primary-btn:active {
+  transform: scale(0.99);
+}
+
+.stitch-btn-block {
+  width: 100%;
+}
+
+/* ==========================================================================
+   MAIN FLOW & HERO CARD BOTÂNICO (Fiel ao Stitch)
+   ========================================================================== */
+.stitch-main {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 20px;
+  padding-bottom: 40px;
+}
+
+.stitch-section-pad {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.stitch-hero-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid rgba(192, 201, 188, 0.65);
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stitch-hero-leaves {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 136px;
+  height: 136px;
+  color: rgba(46, 107, 54, 0.14);
+  pointer-events: none;
+}
+
+[data-theme="dark"] .stitch-hero-leaves {
+  color: rgba(149, 214, 150, 0.14);
+}
+
+.stitch-hero-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stitch-badge-pill {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: var(--sqm-pastel-bg);
+  color: var(--on-primary-container);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.1px;
+}
+
+.stitch-display-title {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(28px, 3.2vw, 36px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.4px;
+  color: var(--text-main);
+}
+
+.stitch-hero-subtitle {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-muted);
+  max-width: 60ch;
+}
+
+.stitch-hero-meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.stitch-hero-cta-wrap {
+  position: relative;
+  z-index: 1;
+  padding-top: 4px;
+  max-width: 420px;
+}
+
+/* ==========================================================================
+   FAIXA EDITORIAL: NOTÍCIAS & GUIAS (InicioEditorial.html)
+   ========================================================================== */
+.stitch-editorial-band {
+  width: 100%;
+  background: var(--surface-low);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 24px 0;
+  scroll-margin-top: calc(var(--topbar-height) + 8px);
+}
+
+.stitch-band-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stitch-editorial-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+
+.stitch-editorial-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.stitch-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--primary);
 }
 
-.mcs-app-shell .hero-actions {
+.stitch-section-h2 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(20px, 2.2vw, 24px);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.2px;
+  color: var(--text-main);
+}
+
+.stitch-section-sub {
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.stitch-link-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 8px;
+}
+
+.stitch-link-action:hover {
+  background: var(--sqm-pastel-bg);
+}
+
+/* Grade Bento 2 Colunas */
+.stitch-editorial-bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+.stitch-editorial-lead {
+  grid-column: 1 / -1;
+  background: #115120;
+  color: #FFFFFF;
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+[data-theme="dark"] .stitch-editorial-lead {
+  background: #1E4F27;
+  border: 1px solid #3A513A;
+}
+
+.stitch-editorial-lead:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.stitch-lead-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stitch-lead-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #E6F2E7;
+}
+
+.stitch-lead-date {
+  font-size: 12px;
+  font-weight: 500;
+  color: #E6F2E7;
+  font-variant-numeric: tabular-nums;
+}
+
+.stitch-editorial-lead h3 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  letter-spacing: -0.1px;
+  color: #FFFFFF;
+}
+
+.stitch-editorial-lead p {
+  font-size: 13px;
+  line-height: 19px;
+  color: #E6F2E7;
+}
+
+.stitch-editorial-sec {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.stitch-editorial-sec:hover {
+  border-color: var(--primary);
+}
+
+.stitch-sec-eyebrow {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.stitch-editorial-sec h3 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 21px;
+  color: var(--text-main);
+}
+
+.stitch-sec-meta {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stitch-full-feed-drawer {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+/* ==========================================================================
+   RELATOS DA COMUNIDADE & CHIPS TEMÁTICOS STITCH
+   ========================================================================== */
+.stitch-stories-section,
+.stitch-guide-section,
+.stitch-compose-section {
+  scroll-margin-top: calc(var(--topbar-height) + 14px);
+}
+
+.stitch-stories-header-block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.stitch-stories-toprow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stitch-tertiary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms ease-out;
+}
+
+.stitch-tertiary-btn:hover {
+  background: var(--sqm-pastel-bg);
+}
+
+.stitch-themes-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stitch-themes-label {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.stitch-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.stitch-theme-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--primary);
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.stitch-theme-chip:hover {
+  background: var(--sqm-pastel-bg);
+}
+
+.stitch-theme-chip.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .stitch-theme-chip.is-active {
+  color: #003911;
+}
+
+.stitch-subtle-filters {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
 
-/* KPIs reais */
-.mcs-app-shell .kpi-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 24px;
-}
-
-.mcs-app-shell .kpi-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 18px 20px;
-  box-shadow: var(--shadow-xs);
-}
-
-.mcs-app-shell .kpi-card strong {
-  display: block;
-  font-size: 1.55rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--text-main);
-  line-height: 1.15;
-}
-
-.mcs-app-shell .kpi-card span {
-  display: block;
-  margin-top: 4px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-/* Explorar por tema */
-.mcs-app-shell .quick-topics-block {
-  margin-bottom: 24px;
-}
-
-.mcs-app-shell .quick-topics-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.mcs-app-shell .quick-topics-head h2 {
-  font-size: 1.06rem;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  color: var(--text-main);
-}
-
-.mcs-app-shell .quick-link-all {
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: var(--primary);
-}
-
-.mcs-app-shell .quick-chips-row {
-  display: flex;
-  gap: 9px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: none;
-}
-
-.mcs-app-shell .quick-chips-row::-webkit-scrollbar {
+.stitch-hidden-select {
   display: none;
 }
 
-.mcs-app-shell .quick-chip {
-  flex-shrink: 0;
-  padding: 9px 16px;
-  min-height: 40px;
-  border-radius: 999px;
+.stitch-compact-input {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  font-size: 13px;
   border: 1px solid var(--border);
   background: var(--bg-surface);
+  width: auto;
+  min-width: 165px;
+}
+
+.stitch-inline-search {
+  flex: 1;
+  min-width: 190px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.stitch-inline-search input {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
   color: var(--text-main);
-  font-family: inherit;
-  font-size: 0.86rem;
-  font-weight: 700;
-  cursor: pointer;
+  outline: none;
+}
+
+/* Lista e Cartões de Relato (Fiel ao Stitch InicioEditorial.html) */
+.stitch-relatos-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.stitch-relato-card {
+  background: var(--bg-surface);
+  border: 1px solid rgba(192, 201, 188, 0.52);
+  border-radius: 20px;
+  padding: 22px 24px;
   box-shadow: var(--shadow-xs);
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
 }
 
-.mcs-app-shell .quick-chip:hover {
-  border-color: var(--primary);
+.stitch-relato-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
 }
 
-.mcs-app-shell .quick-chip.is-active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #ffffff;
-  box-shadow: var(--shadow-glow);
+.stitch-relato-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-/* Seções internas mais coesas */
-.mcs-app-shell .app-section {
-  padding: 28px 0;
-  scroll-margin-top: calc(var(--topbar-height) + 12px);
+.stitch-relato-author {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
 }
 
-.mcs-app-shell #inicio,
-.mcs-app-shell #compartilhar {
-  scroll-margin-top: calc(var(--topbar-height) + 16px);
+.stitch-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: var(--sqm-pastel-bg);
+  color: var(--on-primary-container);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
 }
 
-.mcs-app-shell .site-footer {
-  margin-top: 24px;
+.stitch-author-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stitch-author-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stitch-author-time {
+  font-size: 12.5px;
+  line-height: 17px;
+  color: var(--text-muted);
+}
+
+.stitch-syndrome-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: var(--sqm-pastel-bg);
+  color: var(--on-primary-container);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 14px;
+  flex-shrink: 0;
+}
+
+.stitch-relato-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.stitch-relato-title {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(18px, 2.2vw, 20px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.1px;
+  color: var(--text-main);
+}
+
+.stitch-relato-body:hover .stitch-relato-title {
+  color: var(--primary);
+}
+
+.stitch-relato-excerpt {
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--text-muted);
+  max-width: 68ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.stitch-relato-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 2px;
+  flex-wrap: wrap;
+}
+
+.stitch-relato-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Botão Apoiar / Apoiado Exato do Stitch */
+.stitch-support-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 9999px;
+  border: 0;
+  background: var(--sqm-pastel-bg);
+  color: var(--on-primary-container);
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.stitch-support-btn:hover {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.stitch-support-btn .support-heart {
+  font-size: 16px;
+}
+
+.stitch-support-btn.hugged {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.stitch-support-btn.hugged .support-heart {
+  font-variation-settings: "FILL" 1, "wght" 600, "GRAD" 0, "opsz" 20;
+}
+
+.stitch-chip-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.stitch-chip-outline:hover {
+  background: var(--sqm-pastel-bg);
+  color: var(--on-primary-container);
+}
+
+.stitch-read-time {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Estado Vazio Gentil (Exato do DESIGN.md) */
+.stitch-empty-card {
+  background: var(--bg-surface);
+  border: 1px solid rgba(192, 201, 188, 0.6);
+  border-radius: 20px;
+  padding: 28px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.stitch-empty-card strong {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.stitch-empty-card p {
+  font-size: 13px;
+  color: var(--text-muted);
 }
 
 /* ==========================================================================
-   BARRA DE NAVEGAÇÃO INFERIOR FIXA (MOBILE < 1024px)
+   GUIA SQM, FORMULÁRIO E RODAPÉ
+   ========================================================================== */
+.stitch-elevated-panel,
+.stitch-compose-card {
+  background: var(--bg-surface);
+  border: 1px solid rgba(192, 201, 188, 0.6);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: var(--shadow-xs);
+}
+
+.stitch-form-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stitch-compose-card .input,
+.stitch-compose-card .select,
+.stitch-compose-card .textarea {
+  border-radius: 14px;
+  border-color: var(--border);
+  background: var(--bg-page);
+}
+
+.stitch-footer {
+  margin-top: 8px;
+  border-top: 1px solid rgba(192, 201, 188, 0.5);
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.stitch-footer-inner {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.stitch-footer-links {
+  margin-top: 10px;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   MODAL STITCH: CONFORTO VISUAL
+   ========================================================================== */
+.stitch-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(25, 29, 24, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.stitch-dialog-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stitch-dialog-head h2 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.stitch-dialog-head p {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.stitch-comfort-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stitch-comfort-opt {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+.stitch-comfort-opt .opt-check {
+  font-size: 18px;
+  opacity: 0;
+}
+
+.stitch-comfort-opt.is-selected {
+  background: var(--sqm-pastel-bg);
+  border-color: var(--sqm-pastel-bg);
+  color: var(--on-primary-container);
+}
+
+.stitch-comfort-opt.is-selected .opt-check {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   MOBILE (< 1024px) — GRADE FLUIDA FIEL AO STITCH 390px
    ========================================================================== */
 .mcs-app-shell .mobile-bottom-nav {
   display: none;
@@ -466,20 +1209,6 @@ body.mcs-app-shell {
 
   .mcs-app-shell .topbar-brand-mobile {
     display: inline-flex;
-    gap: 10px;
-  }
-
-  .mcs-app-shell .topbar-brand-mobile .brand-mark {
-    width: 38px;
-    height: 38px;
-  }
-
-  .mcs-app-shell .topbar-brand-mobile .brand-text strong {
-    font-size: 1.05rem;
-  }
-
-  .mcs-app-shell .topbar-brand-mobile .brand-text span {
-    display: none;
   }
 
   .mcs-app-shell .app-topbar-inner {
@@ -487,63 +1216,32 @@ body.mcs-app-shell {
     min-height: 60px;
   }
 
-  .mcs-app-shell .theme-pill {
-    padding: 0 11px;
-    min-height: 40px;
+  .stitch-main {
+    padding-top: 16px;
+    gap: 24px;
   }
 
-  .mcs-app-shell .app-content {
-    padding: 16px 16px 28px;
+  .stitch-section-pad,
+  .stitch-band-inner {
+    padding: 0 16px;
   }
 
-  .mcs-app-shell .hero-card-botanical {
-    padding: 22px 20px;
-    border-radius: 22px;
+  .stitch-hero-card {
+    padding: 24px 20px;
   }
 
-  .mcs-app-shell .botanical-deco {
-    width: 150px;
+  .stitch-hero-cta-wrap {
+    max-width: none;
   }
 
-  .mcs-app-shell .hero-actions {
-    flex-direction: column;
-    align-items: stretch;
+  .stitch-relato-card {
+    padding: 20px;
   }
 
-  .mcs-app-shell .hero-btn-main {
-    width: 100%;
-    min-height: 46px;
-    border-radius: 14px;
-  }
-
-  .mcs-app-shell .hero-actions .btn-secondary {
-    min-height: 44px;
-    border-radius: 14px;
-  }
-
-  .mcs-app-shell .kpi-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .mcs-app-shell .kpi-card {
-    padding: 14px 16px;
-  }
-
-  .mcs-app-shell .kpi-card strong {
-    font-size: 1.3rem;
-  }
-
-  .mcs-app-shell .bento-strip {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .mcs-app-shell .feed-grid {
+  .stitch-form-row-2 {
     grid-template-columns: 1fr;
   }
 
-  /* Barra inferior fixa com Safe Area e alvos >= 44px */
   .mcs-app-shell .mobile-bottom-nav {
     position: fixed;
     left: 0;
@@ -553,9 +1251,8 @@ body.mcs-app-shell {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     background: var(--bg-surface);
-    border-top: 1px solid var(--border);
-    box-shadow: 0 -4px 20px rgba(24, 40, 27, 0.06);
-    padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(192, 201, 188, 0.6);
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
   }
 
   .mcs-app-shell .mobile-nav-item {
@@ -563,36 +1260,34 @@ body.mcs-app-shell {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    min-height: 48px;
+    gap: 4px;
+    padding: 4px 0;
     color: var(--text-muted);
-    font-size: 0.74rem;
-    font-weight: 600;
-    border-radius: 12px;
-    transition: color 160ms ease, background-color 160ms ease;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 14px;
+    border-radius: 8px;
+    transition: color 150ms ease-out;
+  }
+
+  .mcs-app-shell .mobile-nav-item .nav-ms-icon {
+    font-size: 22px;
   }
 
   .mcs-app-shell .mobile-nav-item.is-active {
     color: var(--primary);
-    font-weight: 700;
+    font-weight: 600;
   }
 
-  .mcs-app-shell .site-footer {
-    padding-bottom: calc(92px + env(safe-area-inset-bottom));
-  }
-}
-
-@media (max-width: 430px) {
-  .mcs-app-shell .theme-pill-text {
-    display: none;
-  }
-
-  .mcs-app-shell .theme-pill {
-    width: 40px;
-    padding: 0;
+  .stitch-footer {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
   }
 }
 
-[data-theme="dark"] .mcs-app-shell .mobile-bottom-nav {
-  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
