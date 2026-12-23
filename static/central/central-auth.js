@@ -14,13 +14,7 @@
     gate.innerHTML = `
       <div style="width:min(420px,100%);background:var(--bg-surface,#FFFFFF);border:1px solid var(--border,#C0C9BC);border-radius:24px;padding:28px;box-shadow:0 14px 32px rgba(25,29,24,0.09);">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
-          <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true" style="flex-shrink:0;">
-            <circle cx="24" cy="24" r="22" fill="#E6F2E7" stroke="#2E6B36" stroke-width="2"/>
-            <path d="M16 33C16 25 19 19 25 16C28 14.5 31 15 33 17C31 19 29 22 29 26C29 29.5 30 32 31 34" stroke="#16401E" stroke-width="2" stroke-linecap="round"/>
-            <path d="M21 20L27 18M20 24L27 22M19 28L26 26M20 32L27 30" stroke="#2E6B36" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M33 15C36 13 38 11 39 9C36 9 33 11 31 14" fill="#2E6B36"/>
-            <path d="M13 18C10 16 9 13 9 11C12 11 14 13 15 16" fill="#2E6B36"/>
-          </svg>
+          <img src="/static/logo-sqm-flat.png?v=20261223d" width="42" height="42" alt="SQM" style="object-fit:contain;flex-shrink:0;" />
           <div>
             <strong style="display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:1.05rem;color:var(--text-main,#191D18);">Central de Comando SQM</strong>
             <span style="font-size:0.8rem;color:var(--text-muted,#41493F);">SQM Brasil Design System • mesma senha do /admin</span>

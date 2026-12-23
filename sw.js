@@ -4,14 +4,15 @@
    Rotas /api/*, /admin* e /central* passam sempre direto pela rede.
    ========================================================================== */
 
-const CACHE_NAME = "mcs-zebras-pwa-v20261223c";
+const CACHE_NAME = "mcs-zebras-pwa-v20261223d";
 const APP_SHELL = [
   "/",
-  "/static/manifest.json?v=20261223c",
-  "/static/icon-sqm.svg",
-  "/static/icon-sqm-192.png",
-  "/static/icon-sqm-512.png",
-  "/static/icon-sqm-maskable-512.png",
+  "/static/manifest.json?v=20261223d",
+  "/static/logo-sqm-flat.png?v=20261223d",
+  "/static/icon-sqm.svg?v=20261223d",
+  "/static/icon-sqm-192.png?v=20261223d",
+  "/static/icon-sqm-512.png?v=20261223d",
+  "/static/icon-sqm-maskable-512.png?v=20261223d",
   "/static/styles.css?v=20261223c",
   "/static/mcs-repaginada.css?v=20261223c",
   "/static/i18n.js?v=20261223c",
